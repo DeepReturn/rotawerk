@@ -55,7 +55,7 @@ export function RulesPage({ roster }: { roster: Roster }) {
         {area?.unconfirmed && <p className="notice">{t.cantonUnsure}</p>}
         {area && <p className="muted"><a href={area.source} target="_blank" rel="noreferrer">{new URL(area.source).hostname}</a></p>}
         <p className="muted">{t.cantonMissing}</p>
-        <div className="chips">{[...roster.holidays].sort().map((d) => <button key={d} title={t.remove} aria-label={`${t.remove}: ${d}`} onClick={() => update((r) => ({ ...r, holidays: r.holidays.filter((x) => x !== d) }))}>{new Date(d).toLocaleDateString(language === 'de' ? 'de-CH' : language === 'fr' ? 'fr-CH' : 'en-GB', { timeZone: 'UTC', dateStyle: 'medium' })} ×</button>)}</div>
+        <div className="chips">{[...roster.holidays].sort().map((d) => <button key={d} title={t.remove} aria-label={`${t.remove}: ${d}`} onClick={() => update((r) => ({ ...r, holidays: r.holidays.filter((x) => x !== d) }))}>{new Date(d).toLocaleDateString(language === 'de' ? 'de-CH' : language === 'fr' ? 'fr-CH' : language === 'it' ? 'it-CH' : 'en-GB', { timeZone: 'UTC', dateStyle: 'medium' })} ×</button>)}</div>
         <form className="row" onSubmit={(e) => { e.preventDefault(); update((r) => ({ ...r, holidays: [...new Set([...r.holidays, day])] })); setDay(''); }}><input type="date" required min="2000-01-01" max="2200-12-31" aria-label={t.holidays} value={day} onChange={(e) => setDay(e.target.value)} /><button>{t.add}</button></form>
       </section>
       <section className="box">

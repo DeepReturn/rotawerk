@@ -17,7 +17,9 @@ export function ShiftsPage({ roster, report }: { roster: Roster; report: Report 
   const add = () => update((r) => {
     const used = new Set(r.shifts.map((s) => s.code));
     const code = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].find((c) => !used.has(c)) ?? String(r.shifts.length + 1);
-    return { ...r, shifts: [...r.shifts, { id: newId('shift'), code, name: t.newShift, start: '08:00', end: '17:00', breakMinutes: 60, need: [1, 1, 1, 1, 1, 0, 0], color: colors[r.shifts.length % colors.length]! }] };
+    // These businesses are usually open at the weekend.
+    const seven = (r.settings.business ?? 'other') !== 'other';
+    return { ...r, shifts: [...r.shifts, { id: newId('shift'), code, name: t.newShift, start: '08:00', end: '17:00', breakMinutes: 60, need: seven ? [1, 1, 1, 1, 1, 1, 1] : [1, 1, 1, 1, 1, 0, 0], color: colors[r.shifts.length % colors.length]! }] };
   });
   return (
     <div className="narrow-page">

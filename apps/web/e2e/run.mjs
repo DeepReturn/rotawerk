@@ -102,6 +102,9 @@ await Promise.all([
     await page.getByRole('button', { name: /^Add holidays for/ }).click();
     await page.getByRole('button', { name: /^Remove: \d{4}-08-01/ }).first().waitFor();
     if (shots) await page.screenshot({ path: `${shots}/rules.png`, fullPage: true });
+    await nav(page, 'Shifts');
+    await page.getByRole('button', { name: 'Add shift' }).click();
+    assert.equal(await page.getByLabel(/, Sun$/).last().inputValue(), '1');
     await nav(page, 'Files');
     const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Rotawerk file' }).click()]);
     const saved = await readFile(await file.path(), 'utf8');
@@ -202,6 +205,16 @@ await Promise.all([
       if (shots) await page.screenshot({ path: `${shots}/phone-fr-${name}.png` });
     }
   }, { viewport: { width: 390, height: 664 }, locale: 'fr-CH' }),
+  test('works in Italian on a phone', async (page) => {
+    assert.equal(await page.getByLabel('Lingua').inputValue(), 'it');
+    await page.getByRole('button', { name: 'Aprire l’esempio' }).click();
+    for (const name of ['Piano', 'Team', 'Turni', 'Regole', 'File']) {
+      await nav(page, name);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      assert.ok(overflow <= 0, `${name} is ${overflow}px too wide`);
+      if (shots) await page.screenshot({ path: `${shots}/phone-it-${name}.png` });
+    }
+  }, { viewport: { width: 390, height: 664 }, locale: 'it-CH' }),
   test('runs from the single file without a server', planDemo, { address: new URL('../dist/rotawerk.html', import.meta.url).href, offline: true }),
 ]);
 
