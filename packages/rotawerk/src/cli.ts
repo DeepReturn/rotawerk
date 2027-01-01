@@ -15,7 +15,7 @@ const help = `Rotawerk: staff rosters that respect Swiss working hours
 
   --time SECONDS   planning time, default 20
   --seed N         another seed gives another plan
-  --lang de|en|fr  language of messages, default en
+  --lang de|en|fr|it  language of messages, default en
 
 check ends with exit code 1 if a legal rule is broken.`;
 

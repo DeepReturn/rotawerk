@@ -11,7 +11,7 @@ Rotawerk is an open source alternative to roster programs such as Planik, for ca
 - **Plans the whole period.** It fills the open shifts without breaking a rule, stays within contract hours and shares nights and Sundays fairly. What can't be filled stays open.
 - **Finds cover for sick calls.** Everyone is listed, best choice first, with the reason if somebody can't take the shift.
 - **Gives it back.** A page to print, a table for Excel, calendars (.ics) and an open JSON format.
-- **German, French and English.** Another language is one file per package.
+- **German, French, Italian and English.** Another language is one file per package.
 
 > **Status: 0.2, an early version.** No business has planned with it yet. It is a helper, not legal advice. See [what it doesn't check](#what-it-doesnt-check).
 
@@ -97,7 +97,7 @@ The package has no dependencies and runs in Node.js and in browsers.
 
 ## Help build it
 
-The most useful help right now comes from people who write rosters: a roster it judges wrongly, or a rule your business needs. The next steps are bakeries, kiosks and theatres from ArGV 2, and Italian. [CONTRIBUTING.md](CONTRIBUTING.md) shows how to add a rule or a language.
+The most useful help right now comes from people who write rosters: a roster it judges wrongly, or a rule your business needs. The next steps are bakeries, kiosks and theatres from ArGV 2. [CONTRIBUTING.md](CONTRIBUTING.md) shows how to add a rule or a language.
 
 ## License
 

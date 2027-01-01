@@ -3,9 +3,10 @@ import { toHours, toTime } from '../dates.js';
 import { de } from './de.js';
 import { en, type Messages } from './en.js';
 import { fr } from './fr.js';
+import { it } from './it.js';
 
 export type { Messages } from './en.js';
-export const locales: Record<string, Messages> = { en, de, fr };
+export const locales: Record<string, Messages> = { en, de, fr, it };
 export const messagesFor = (language: string): Messages => locales[language] ?? en;
 
 const fill = (text: string, a = 0, b = 0): string =>

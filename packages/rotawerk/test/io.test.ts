@@ -80,3 +80,10 @@ it('reads French absence words and marks the printed page as Swiss French', () =
   expect(x.roster.absences.map((a) => [a.kind, a.from, a.to])).toEqual([['vacation', '2027-02-01', '2027-02-01'], ['sick', '2027-02-02', '2027-02-04']]);
   expect(exportHtml(x.roster, 'fr')).toContain('<html lang="fr-CH">');
 });
+
+it('reads Italian absence words and marks the printed page as Swiss Italian', () => {
+  const x = importGrid(emptyRoster('x', '2027-02-01'), 'Nome;01.02.;02.02.;03.02.;04.02.;05.02.;06.02.;07.02.\nAnna;Vacanze;Malattia;malato;infortunio;Assente;Libero;congedo');
+  expect(x.unknown).toEqual([]);
+  expect(x.roster.absences.map((a) => [a.kind, a.from, a.to])).toEqual([['vacation', '2027-02-01', '2027-02-01'], ['sick', '2027-02-02', '2027-02-04'], ['other', '2027-02-05', '2027-02-05']]);
+  expect(exportHtml(x.roster, 'it')).toContain('<html lang="it-CH">');
+});
