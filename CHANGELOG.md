@@ -7,6 +7,7 @@
 - Italian.
 - Fix: a day on which a night shift ends no longer counts as a whole free day in the average of the daily rest.
 - Fix: a short rest that the next period no longer evens out is now shown in both periods.
+- Files and tables that are too large are refused with a message instead of freezing the page. One roster holds 300 people and 200 shift types.
 - New rosters use the same file format. Files from 0.1 open as before.
 
 ## 0.1.0

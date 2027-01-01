@@ -7,7 +7,7 @@ import { it } from './it.js';
 
 export type { Messages } from './en.js';
 export const locales: Record<string, Messages> = { en, de, fr, it };
-export const messagesFor = (language: string): Messages => locales[language] ?? en;
+export const messagesFor = (language: string): Messages => (Object.hasOwn(locales, language) ? locales[language]! : en);
 
 const fill = (text: string, a = 0, b = 0): string =>
   text.replace(/\{([ab])(?::([ht]))?\}/g, (_, key: string, kind?: string) => {

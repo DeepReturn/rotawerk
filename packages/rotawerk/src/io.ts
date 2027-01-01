@@ -1,7 +1,7 @@
 import { checkRoster } from './check.js';
 import { mondayOf, toDay, toHours, toIso, toMinutes, weekday } from './dates.js';
 import { explain, messagesFor } from './locales/index.js';
-import { periodDays, type Absence, type Assignment, type Person, type Roster, type ShiftType } from './model.js';
+import { periodDays, type Absence, type Assignment, type Person, type Roster, type ShiftType, LIMITS } from './model.js';
 
 export const parseTable = (text: string): string[][] => {
   const source = text.replace(/^\uFEFF/, '');
@@ -104,6 +104,7 @@ export const importGrid = (base: Roster, text: string, language = 'en'): ImportR
     // Without a break in the cell, a shift set up before with these times is the one that is meant.
     const same = sameTimes.find((s) => s.breakMinutes === breakMinutes) ?? (m[5] === undefined ? sameTimes.find((s) => !newShifts.includes(s)) : undefined);
     if (same) return same;
+    if (shifts.length >= LIMITS.shifts) throw new Error(say.tooMany);
     const s: ShiftType = { id: newId(name, shiftIds), code: newCode(shifts), name, start: from, end: to, breakMinutes, need: [0, 0, 0, 0, 0, 0, 0], color: palette[shifts.length % palette.length]! };
     shifts.push(s);
     newShifts.push(s);
@@ -116,6 +117,7 @@ export const importGrid = (base: Roster, text: string, language = 'en'): ImportR
     if (!name) continue;
     let person: Person | undefined = people.find((p) => p.name.toLowerCase() === name.toLowerCase());
     if (!person) {
+      if (people.length >= LIMITS.people) throw new Error(say.tooMany);
       person = { id: newId(name, personIds), name, percent: 100, weeklyMax: 50 };
       people.push(person);
     }

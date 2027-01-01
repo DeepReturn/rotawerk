@@ -1,4 +1,4 @@
-import { explain, messagesFor, toHours, toMinutes, type Report, type Roster, type ShiftType } from 'rotawerk';
+import { LIMITS, explain, messagesFor, toHours, toMinutes, type Report, type Roster, type ShiftType } from 'rotawerk';
 import { removeShift } from './edit';
 import { Field } from './Field';
 import { put, useI18n } from './i18n';
@@ -23,7 +23,7 @@ export function ShiftsPage({ roster, report }: { roster: Roster; report: Report 
   });
   return (
     <div className="narrow-page">
-      <div className="row"><button className="primary" onClick={add}>{t.addShift}</button><span className="muted">{t.holidayNeed}</span></div>
+      <div className="row"><button className="primary" disabled={roster.shifts.length >= LIMITS.shifts} onClick={add}>{t.addShift}</button><span className="muted">{t.holidayNeed}</span></div>
       {roster.shifts.map((s) => {
         const problems = report.findings.filter((f) => f.shift === s.id && !f.date);
         return (
