@@ -1,5 +1,5 @@
 import { compile, OFF, type Compiled } from './compile.js';
-import { toIso, weekday } from './dates.js';
+import { toDay, toIso, weekday } from './dates.js';
 import type { Roster } from './model.js';
 import { badness, checkLine, checkShift, ruleSources, touchesHoly, type Level, type RuleId } from './rules.js';
 
@@ -48,6 +48,33 @@ export const summarize = (c: Compiled, p: number): PersonSummary => {
   return out;
 };
 
+/** People who can't reach the free Sundays of a calendar year any more, counted over everything in the file. */
+const sundaysPerYear = (c: Compiled): { person: string; date: string; a: number; b: number }[] => {
+  const needed = c.special.freeSundays;
+  if (!needed || c.roster.settings.everySecondSunday) return [];
+  const lastDay = c.base + c.last - 1;
+  const firstYear = toIso(c.base + c.first).slice(0, 4);
+  const out: { person: string; date: string; a: number; b: number }[] = [];
+  for (const year of new Set([firstYear, toIso(lastDay).slice(0, 4)])) {
+    const from = toDay(`${year}-01-01`);
+    const to = toDay(`${year}-12-31`);
+    const firstSunday = from + ((6 - weekday(from) + 7) % 7);
+    const sundays = Math.floor((to - firstSunday) / 7) + 1;
+    const worked = new Map<string, Set<number>>();
+    for (const a of c.roster.assignments) {
+      const s = c.shifts[c.shiftIndex.get(a.shift)!]!;
+      const day = toDay(a.date);
+      for (let d = day - 1; d <= day + 1; d++) {
+        if (d < from || d > to || weekday(d) !== 6) continue;
+        const begin = (d - day) * 1440 + c.sundayFrom;
+        if (s.start < begin + 1440 && s.end > begin) (worked.get(a.person) ?? worked.set(a.person, new Set()).get(a.person)!).add(d);
+      }
+    }
+    for (const [person, days] of worked) if (sundays - days.size < needed) out.push({ person, date: toIso(Math.min(lastDay, to)), a: sundays - days.size, b: needed });
+  }
+  return out;
+};
+
 /** Everything that is wrong, risky or missing in the current period. */
 export const checkRoster = (roster: Roster): Report => {
   const c = compile(roster);
@@ -73,13 +100,14 @@ export const checkRoster = (roster: Roster): Report => {
     if (sunday === undefined && touchesHoly(c, s, d)) sunday = d;
   }
   c.shifts.forEach((s, i) => {
-    if (used[i] || roster.shifts[i]!.need.some(Boolean)) checkShift(s, roster.settings.nightPermit, (rule, a, b) => add(rule, 'error', { shift: s.id, a, b }));
+    if (used[i] || roster.shifts[i]!.need.some(Boolean)) checkShift(c, s, (rule, level, a, b) => add(rule, level, { shift: s.id, a, b }));
   });
-  if (sunday !== undefined && !roster.settings.sundayPermit) add('sunday-permit', 'error', { date: date(sunday) });
+  if (sunday !== undefined && !c.sundayPermit) add('sunday-permit', 'error', { date: date(sunday) });
   c.people.forEach((p, i) => {
     const line = c.lines[i]!;
     checkLine(c, i, line, (rule, level, d, a, b) => add(rule, level, { date: date(d), person: p.person.id, ...(line[d] !== OFF && { shift: c.shifts[line[d]!]!.id }), a, b }));
   });
+  for (const x of sundaysPerYear(c)) add('sundays-year', 'warn', x);
   const open: OpenShift[] = [];
   for (let d = c.first; d < c.last; d++) {
     c.shifts.forEach((s, i) => {
@@ -116,9 +144,9 @@ export const candidates = (roster: Roster, date: string, shift: string): Candida
   const target = c.shiftIndex.get(shift);
   if (target === undefined || !(day >= c.first && day < c.last)) return [];
   const forShift: Finding[] = [];
-  const addShift = (rule: RuleId, a?: number, b?: number) => forShift.push({ rule, level: 'error', source: ruleSources[rule], shift, a, b });
-  checkShift(c.shifts[target]!, roster.settings.nightPermit, addShift);
-  if (!roster.settings.sundayPermit && touchesHoly(c, target, day)) addShift('sunday-permit');
+  const addShift = (rule: RuleId, level: Level, a?: number, b?: number) => forShift.push({ rule, level, source: ruleSources[rule], shift, a, b });
+  checkShift(c, c.shifts[target]!, addShift);
+  if (!c.sundayPermit && touchesHoly(c, target, day)) addShift('sunday-permit', 'error');
   const out = c.people.map((p, i): Candidate & { score: number } => {
     const line = c.lines[i]!;
     const collect = (l: Int16Array) => {

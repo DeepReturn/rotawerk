@@ -3,7 +3,7 @@ import type { Messages } from './en.js';
 export const de: Messages = {
   rules: {
     'shift-break': 'Pause von {a} Minuten, dieser Dienst braucht aber {b}',
-    'shift-span': 'Der Dienst dauert mit Pausen {a:h} Stunden, erlaubt sind 14',
+    'shift-span': 'Der Dienst dauert mit Pausen {a:h} Stunden, erlaubt sind {b:h}',
     'night-length': 'Nachtdienst mit {a:h} Stunden Arbeit innerhalb von {b:h}. Erlaubt sind 9 Stunden innerhalb von 10',
     'night-permit': 'Nachtarbeit braucht eine Bewilligung oder eine Ausnahme für Ihre Betriebsart',
     'sunday-permit': 'Arbeit an Sonn- und Feiertagen braucht eine Bewilligung oder eine Ausnahme für Ihre Betriebsart',
@@ -26,6 +26,13 @@ export const de: Messages = {
     'youth-evening': 'In diesem Alter ist Arbeit nur von {a:t} bis {b:t} erlaubt',
     'youth-sunday': 'Unter 18 Jahren ist Sonn- und Feiertagsarbeit nur mit einer Ausnahme erlaubt',
     'two-rest-days': '{a} Arbeitstage in dieser Woche, der Vertrag sieht zwei Ruhetage vor',
+    'span-average': 'Dienste über 14 Stunden brauchen im Wochenschnitt 12 Stunden Ruhezeit, hier sind es {a:h}',
+    'seven-days-rest': 'Nach sieben Tagen am Stück braucht es sofort 83 freie Stunden, hier sind es {a:h}',
+    'night-long': 'Nachtdienst mit {a:h} Stunden Arbeit innerhalb von {b:h}. Nur erlaubt mit Liegegelegenheit und mit grösstenteils reiner Präsenzzeit (bis 10 Stunden) oder höchstens 8 Stunden tatsächlicher Arbeit, wobei die ganze Zeit als Arbeit zählt',
+    'night-long-rest': 'Nur {a:h} Stunden Ruhezeit nach einem langen Nachtdienst, nötig sind 12',
+    'sunday-weekly-rest': 'Nach einem Arbeitssonntag braucht es in derselben oder der nächsten Woche 47 freie Stunden am Stück. Das Längste sind {a:h}',
+    'sundays-year': 'In diesem Kalenderjahr bleiben nur {a} freie Sonntage, nötig sind {b}',
+    'holiday-replacement-year': 'Ersatzruhetag für diesen Feiertag noch zu geben, innerhalb des Kalenderjahrs',
     overlap: 'Überschneidet sich um {a:h} Stunden mit dem Dienst vom Vortag',
     understaffed: '{a} von {b} Plätzen besetzt',
     overstaffed: '{a} Personen eingeteilt, {b} nötig',

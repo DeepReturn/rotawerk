@@ -3,7 +3,7 @@ import type { Messages } from './en.js';
 export const fr: Messages = {
   rules: {
     'shift-break': 'Pause de {a} minutes, mais ce service en demande {b}',
-    'shift-span': 'Le service dure {a:h} heures avec les pauses, la limite est de 14',
+    'shift-span': 'Le service dure {a:h} heures avec les pauses, la limite est de {b:h}',
     'night-length': 'Service de nuit avec {a:h} heures de travail sur {b:h}. La limite est de 9 heures sur 10',
     'night-permit': 'Le travail de nuit demande une autorisation ou une exception pour votre type d’entreprise',
     'sunday-permit': 'Le travail du dimanche et des jours fériés demande une autorisation ou une exception pour votre type d’entreprise',
@@ -26,6 +26,13 @@ export const fr: Messages = {
     'youth-evening': 'À cet âge, le travail n’est permis que de {a:t} à {b:t}',
     'youth-sunday': 'Avant 18 ans, le travail du dimanche et des jours fériés demande une exception',
     'two-rest-days': '{a} jours de travail cette semaine, la convention prévoit deux jours de repos',
+    'span-average': 'Les services de plus de 14 heures demandent 12 heures de repos en moyenne sur la semaine, ici il y en a {a:h}',
+    'seven-days-rest': 'Sept jours d’affilée demandent 83 heures libres juste après, ici il y en a {a:h}',
+    'night-long': 'Service de nuit avec {a:h} heures de travail sur {b:h}. Permis seulement avec la possibilité de s’étendre, et avec surtout du temps de présence (jusqu’à 10 heures) ou au plus 8 heures de travail effectif, toute la durée comptant comme travail',
+    'night-long-rest': 'Seulement {a:h} heures de repos après un long service de nuit, il en faut 12',
+    'sunday-weekly-rest': 'Après un dimanche travaillé, la même semaine ou la suivante doit avoir 47 heures libres d’affilée. Le plus long repos est de {a:h}',
+    'sundays-year': 'Il ne reste que {a} dimanches libres cette année civile, il en faut {b}',
+    'holiday-replacement-year': 'Jour de repos compensatoire pour ce jour férié à donner pendant l’année civile',
     overlap: 'Chevauche le service de la veille de {a:h} heures',
     understaffed: '{a} places sur {b} occupées',
     overstaffed: '{a} personnes prévues, {b} nécessaires',

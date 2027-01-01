@@ -1,3 +1,4 @@
+import { businesses, type BusinessRules } from './business.js';
 import { ageOn, mondayOf, toDay, toMinutes, weekday } from './dates.js';
 import type { Person, Roster } from './model.js';
 
@@ -30,6 +31,12 @@ export interface Compiled {
   shiftIndex: Map<string, number>;
   people: CPerson[];
   personIndex: Map<string, number>;
+  /** What ordinance 2 allows this business. */
+  special: BusinessRules;
+  nightPermit: boolean;
+  sundayPermit: boolean;
+  /** When a Sunday or holiday begins, in minutes from its midnight. Normally -60, the evening before at 23:00. */
+  sundayFrom: number;
   /** 1 for Sundays and public holidays. */
   holy: Uint8Array;
   /** need[day * shifts.length + shift], only inside the period. */
@@ -74,6 +81,10 @@ export const compile = (r: Roster): Compiled => {
     if (d >= first && d < last) need[d * shifts.length + shiftIndex.get(n.shift)!] = n.count;
   }
 
+  const special: BusinessRules = businesses[r.settings.business ?? 'other'];
+  const begin = special.movableSunday && r.settings.sundayStart ? toMinutes(r.settings.sundayStart) : 1380;
+  const sundayFrom = begin > 720 ? begin - 1440 : begin;
+
   const lines = r.people.map(() => new Int16Array(days).fill(OFF));
   const locked = r.people.map(() => new Uint8Array(days));
   let knownFrom = first;
@@ -103,5 +114,5 @@ export const compile = (r: Roster): Compiled => {
     const weekdaysOff = Uint8Array.from({ length: 7 }, (_, w) => (person.weekdaysOff?.includes(w) ? 1 : 0));
     return { person, targetMinutes, absent, mayWork, weekdaysOff, age: (d) => (person.birthDate ? ageOn(person.birthDate, base + d) : 99) };
   });
-  return { roster: r, base, days, first, last, knownFrom, knownTo, shifts, shiftIndex, people, personIndex, holy, need, lines, locked };
+  return { roster: r, base, days, first, last, knownFrom, knownTo, special, nightPermit: r.settings.nightPermit || special.noPermit, sundayPermit: r.settings.sundayPermit || special.noPermit, sundayFrom, shifts, shiftIndex, people, personIndex, holy, need, lines, locked };
 };

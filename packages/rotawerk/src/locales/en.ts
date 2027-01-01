@@ -6,7 +6,7 @@ export interface Messages { rules: Record<RuleId, string>; weekdays: string[]; a
 export const en: Messages = {
   rules: {
     'shift-break': 'Break of {a} minutes, but this shift needs {b}',
-    'shift-span': 'The shift spans {a:h} hours with breaks, the limit is 14',
+    'shift-span': 'The shift spans {a:h} hours with breaks, the limit is {b:h}',
     'night-length': 'Night shift with {a:h} hours of work within {b:h}. Allowed are 9 hours within 10',
     'night-permit': 'Night work needs a permit or an exception for your type of business',
     'sunday-permit': 'Work on Sundays and public holidays needs a permit or an exception for your type of business',
@@ -29,6 +29,13 @@ export const en: Messages = {
     'youth-evening': 'People this age may only work from {a:t} to {b:t}',
     'youth-sunday': 'People under 18 may not work on Sundays and holidays without an exception',
     'two-rest-days': '{a} working days in this week, the agreement plans two rest days',
+    'span-average': 'Shifts over 14 hours need 12 hours of rest on average in the week, here it is {a:h}',
+    'seven-days-rest': 'Seven days in a row need 83 free hours right after them, here it is {a:h}',
+    'night-long': 'Night shift with {a:h} hours of work within {b:h}. Allowed only with a place to lie down, and with mostly on-call presence (up to 10 hours) or at most 8 hours of actual work and the whole time counted as work',
+    'night-long-rest': 'Only {a:h} hours of rest after a long night shift, 12 are needed',
+    'sunday-weekly-rest': 'After a working Sunday, the same or the next week needs 47 free hours in one piece. The longest is {a:h}',
+    'sundays-year': 'Only {a} free Sundays are left in this calendar year, {b} are needed',
+    'holiday-replacement-year': 'Replacement day for this holiday still to give, within the calendar year',
     overlap: 'Overlaps the shift of the day before by {a:h} hours',
     understaffed: '{a} of {b} places filled',
     overstaffed: '{a} people planned, {b} needed',

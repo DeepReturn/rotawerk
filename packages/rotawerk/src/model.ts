@@ -1,3 +1,4 @@
+import { businesses, type Business } from './business.js';
 import { toDay, toIso, toMinutes, weekday } from './dates.js';
 
 export const FORMAT = 'rotawerk/1';
@@ -53,6 +54,10 @@ export interface Settings {
   everySecondSunday: boolean;
   /** Two rest days per week, as in the collective agreement for hotels and restaurants (L-GAV). */
   twoRestDays: boolean;
+  /** Type of business for the special rules of ordinance 2. Missing means none of them apply. */
+  business?: Business;
+  /** When Sundays and holidays begin, "20:00" to "02:00". Missing means 23:00. Only some businesses may move it. */
+  sundayStart?: string;
 }
 
 export interface Roster {
@@ -111,6 +116,11 @@ export const validateRoster = (value: unknown): string[] => {
     const t = typeof s.dayStart === 'string' ? toMinutes(s.dayStart) : NaN;
     if (!(t >= 300 && t <= 420)) out.push('settings.dayStart must be from 05:00 to 07:00.');
     for (const k of ['nightPermit', 'sundayPermit', 'everySecondSunday', 'twoRestDays']) if (typeof s[k] !== 'boolean') out.push(`settings.${k} must be true or false.`);
+    if (s.business !== undefined && !(typeof s.business === 'string' && Object.hasOwn(businesses, s.business))) out.push(`settings.business must be one of ${Object.keys(businesses).join(', ')}.`);
+    if (s.sundayStart !== undefined) {
+      const at = typeof s.sundayStart === 'string' ? toMinutes(s.sundayStart) : NaN;
+      if (!(at >= 1200 || at <= 120)) out.push('settings.sundayStart must be from 20:00 to 02:00.');
+    }
   }
   const ids = (key: 'shifts' | 'people') => {
     const seen = new Set<unknown>();
