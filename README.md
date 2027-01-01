@@ -17,7 +17,9 @@ Rotawerk is an open source alternative to roster programs such as Planik, for ca
 
 ## Try it
 
-You need [Node.js](https://nodejs.org) 22.12 or newer.
+**[Open Rotawerk in your browser](https://deepreturn.github.io/rotawerk/)**, open the example and press **Plan roster**. The page only delivers the app. What you enter stays in your browser.
+
+To run it from the source code, you need [Node.js](https://nodejs.org) 22.12 or newer.
 
 ```sh
 git clone https://github.com/DeepReturn/rotawerk
@@ -25,8 +27,6 @@ cd rotawerk
 npm install
 npm run dev
 ```
-
-Open the example and press **Plan roster**.
 
 `npm run build` also writes `apps/web/dist/rotawerk.html`. That one file is the whole app. It works offline with a double click.
 
