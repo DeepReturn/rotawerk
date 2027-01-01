@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Special rules of ordinance 2 (ArGV 2) for hospitals, homes, Spitex, restaurants and hotels.
+- Public holidays by canton, except Valais.
+- New rosters use the same file format. Files from 0.1 open as before.
+
 ## 0.1.0
 
 First version: rule checks from the Swiss Labour Act, automatic planning, cover for sick calls, import from spreadsheets, exports, command line and web app in German, French and English.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { candidates, checkRoster, demoRoster, shortages, solve, type Roster } from '../src/index.js';
+import { candidates, checkRoster, demoRoster, shortages, solve, type Roster, businesses, type Business } from '../src/index.js';
 import { roster, shift, shifts } from './helpers.js';
 
 const plan = (r: Roster, steps = 150_000, more = {}) => { const x = solve(r, { steps, seed: 1, ...more }); return { x, next: { ...r, assignments: x.assignments } }; };
@@ -54,11 +54,12 @@ describe('planner', () => {
   it('never adds an error or makes one worse, whatever it starts from', () => {
     let seed = 7;
     const rnd = (n: number) => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return Math.floor((seed / 4294967296) * n); };
-    const worse = new Set(['rest', 'rest-twice', 'rest-average', 'youth-rest', 'sunday-rest']);
+    const kinds = Object.keys(businesses) as Business[];
+    const worse = new Set(['rest', 'rest-twice', 'rest-average', 'youth-rest', 'sunday-rest', 'span-average', 'seven-days-rest', 'night-long-rest', 'sunday-weekly-rest']);
     for (let round = 0; round < 250; round++) {
       const r = roster('....... .......');
       r.shifts = shifts.map((s) => ({ ...s, need: s.need.map(() => (rnd(4) ? 0 : 1)) }));
-      r.settings = { ...r.settings, maxOverHours: rnd(20), sundayPermit: rnd(4) > 0, nightPermit: rnd(4) > 0 };
+      r.settings = { ...r.settings, maxOverHours: rnd(20), sundayPermit: rnd(4) > 0, nightPermit: rnd(4) > 0, business: kinds[rnd(kinds.length)]!, everySecondSunday: rnd(2) > 0, sundayStart: ['23:00', '21:00', '01:00'][rnd(3)]! };
       r.people = [0, 1, 2].map((i) => ({ id: `p${i}`, name: `P${i}`, percent: [100, 60, 80][i]!, weeklyMax: rnd(2) ? 50 as const : 45 as const, ...(i === 2 && { birthDate: '2009-08-15' }) }));
       for (const p of r.people) for (let d = -14; d < 28; d++) if (rnd(d < 0 || d >= 14 ? 2 : 4) === 0) r.assignments.push({ person: p.id, date: new Date(Date.UTC(2027, 1, 1 + d)).toISOString().slice(0, 10), shift: shifts[rnd(shifts.length)]!.id, locked: true });
       const errors = (x: Roster) => new Map(checkRoster(x).findings.filter((f) => f.level === 'error' && f.person).map((f) => [`${f.person} ${f.rule} ${f.date}`, worse.has(f.rule) ? -f.a! : f.a ?? 0]));

@@ -7,3 +7,4 @@ export { solve, type SolveOptions, type SolveResult } from './solver.js';
 export { demoRoster } from './demo.js';
 export { absenceOn, exportCsv, exportHtml, exportIcs, importGrid, parseTable, reportText, type ImportResult } from './io.js';
 export { explain, explainShortage, locales, messagesFor, type Messages } from './locales/index.js';
+export { holidayAreas, holidaysIn, type HolidayArea } from './holidays.js';

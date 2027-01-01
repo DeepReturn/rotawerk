@@ -1,4 +1,4 @@
-import { businesses, ruleSources, type Business, type Roster, type RuleId, type Settings } from 'rotawerk';
+import { businesses, holidayAreas, holidaysIn, periodDays, ruleSources, type Business, type Roster, type RuleId, type Settings } from 'rotawerk';
 import { useState } from 'react';
 import { Field } from './Field';
 import { put, useI18n } from './i18n';
@@ -7,6 +7,10 @@ import { update } from './store';
 export function RulesPage({ roster }: { roster: Roster }) {
   const { t, language } = useI18n();
   const [day, setDay] = useState('');
+  const [canton, setCanton] = useState('');
+  const area = holidayAreas.find((a) => a.id === canton);
+  const days = periodDays(roster);
+  const years = [...new Set([days[0]!, days.at(-1)!].map((d) => +d.slice(0, 4)))];
   const s = roster.settings;
   const kind = s.business ?? 'other';
   const special = businesses[kind];
@@ -44,6 +48,13 @@ export function RulesPage({ roster }: { roster: Roster }) {
       <section className="box">
         <h2>{t.holidays}</h2>
         <p className="muted">{t.holidaysHint}</p>
+        <form className="row" onSubmit={(e) => { e.preventDefault(); const list = years.flatMap((y) => holidaysIn(canton, y)); update((r) => ({ ...r, holidays: [...new Set([...r.holidays, ...list])] })); }}>
+          <select required aria-label={t.canton} value={canton} onChange={(e) => setCanton(e.target.value)}><option value="">{t.canton}</option>{[...holidayAreas].sort((a, b) => a.name.localeCompare(b.name)).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
+          <button>{put(t.addCanton, { y: years.join(', ') })}</button>
+        </form>
+        {area?.unconfirmed && <p className="notice">{t.cantonUnsure}</p>}
+        {area && <p className="muted"><a href={area.source} target="_blank" rel="noreferrer">{new URL(area.source).hostname}</a></p>}
+        <p className="muted">{t.cantonMissing}</p>
         <div className="chips">{[...roster.holidays].sort().map((d) => <button key={d} title={t.remove} aria-label={`${t.remove}: ${d}`} onClick={() => update((r) => ({ ...r, holidays: r.holidays.filter((x) => x !== d) }))}>{new Date(d).toLocaleDateString(language === 'de' ? 'de-CH' : language === 'fr' ? 'fr-CH' : 'en-GB', { timeZone: 'UTC', dateStyle: 'medium' })} ×</button>)}</div>
         <form className="row" onSubmit={(e) => { e.preventDefault(); update((r) => ({ ...r, holidays: [...new Set([...r.holidays, day])] })); setDay(''); }}><input type="date" required min="2000-01-01" max="2200-12-31" aria-label={t.holidays} value={day} onChange={(e) => setDay(e.target.value)} /><button>{t.add}</button></form>
       </section>

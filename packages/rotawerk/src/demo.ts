@@ -5,7 +5,7 @@ import { emptyRoster, type Person, type Roster } from './model.js';
 export const demoRoster = (start = '2027-02-01'): Roster => {
   const day = (n: number) => toIso(toDay(start) + n);
   const r = emptyRoster('Haus Lindenhof', start, 4);
-  r.settings = { ...r.settings, nightPermit: true, sundayPermit: true };
+  r.settings = { ...r.settings, nightPermit: true, sundayPermit: true, business: 'home' };
   r.shifts = [
     { id: 'early', code: 'F', name: 'Frühdienst', start: '07:00', end: '16:00', breakMinutes: 45, need: [3, 3, 3, 3, 3, 2, 2], color: '#b86a00' },
     { id: 'late', code: 'S', name: 'Spätdienst', start: '14:00', end: '23:00', breakMinutes: 45, need: [2, 2, 2, 2, 2, 2, 2], color: '#2f6fb3' },
