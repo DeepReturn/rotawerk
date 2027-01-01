@@ -4,13 +4,13 @@
   "description": "Open source staff rosters for Switzerland: checks working and rest times against the Labour Act and plans shifts automatically. Library and command line tool.",
   "license": "MIT",
   "author": "Luca Kern",
-  "homepage": "https://github.com/LucaKern/rotawerk#readme",
+  "homepage": "https://github.com/DeepReturn/rotawerk#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/LucaKern/rotawerk.git",
+    "url": "git+https://github.com/DeepReturn/rotawerk.git",
     "directory": "packages/rotawerk"
   },
-  "bugs": "https://github.com/LucaKern/rotawerk/issues",
+  "bugs": "https://github.com/DeepReturn/rotawerk/issues",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
