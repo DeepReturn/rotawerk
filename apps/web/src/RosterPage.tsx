@@ -12,7 +12,7 @@ const color = (c = '#5d6b73') => ({ '--c': c }) as React.CSSProperties;
 
 export function useDates() {
   const { language } = useI18n();
-  return (iso: string, long = false) => new Date(iso).toLocaleDateString(language === 'de' ? 'de-CH' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: long ? 'long' : language === 'de' ? 'numeric' : 'short', ...(long && { weekday: 'long' }) });
+  return (iso: string, long = false) => new Date(iso).toLocaleDateString(language === 'de' ? 'de-CH' : language === 'fr' ? 'fr-CH' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: long ? 'long' : language === 'en' ? 'short' : 'numeric', ...(long && { weekday: 'long' }) });
 }
 
 export function RosterPage({ roster, report }: { roster: Roster; report: Report }) {

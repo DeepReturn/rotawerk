@@ -181,6 +181,16 @@ await Promise.all([
     assert.ok(rows > 7, `only ${rows} rows fit`);
     if (shots) await page.screenshot({ path: `${shots}/phone-day.png` });
   }, { viewport: { width: 390, height: 664 } }),
+  test('works in French on a phone', async (page) => {
+    assert.equal(await page.getByLabel('Langue').inputValue(), 'fr');
+    await page.getByRole('button', { name: 'Ouvrir l’exemple' }).click();
+    for (const name of ['Planning', 'Équipe', 'Services', 'Règles', 'Fichiers']) {
+      await nav(page, name);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      assert.ok(overflow <= 0, `${name} is ${overflow}px too wide`);
+      if (shots) await page.screenshot({ path: `${shots}/phone-fr-${name}.png` });
+    }
+  }, { viewport: { width: 390, height: 664 }, locale: 'fr-CH' }),
   test('runs from the single file without a server', planDemo, { address: new URL('../dist/rotawerk.html', import.meta.url).href, offline: true }),
 ]);
 

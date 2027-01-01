@@ -10,7 +10,7 @@ import { damaged, download, redo, undo, update, useStore } from './store';
 import { TeamPage } from './TeamPage';
 
 const saved = (): string => { try { return localStorage.getItem('rotawerk.language') ?? ''; } catch { return ''; } };
-const firstLanguage = () => (languages[saved()] ? saved() : navigator.language.startsWith('de') ? 'de' : 'en');
+const firstLanguage = () => (languages[saved()] ? saved() : navigator.language.startsWith('de') ? 'de' : navigator.language.startsWith('fr') ? 'fr' : 'en');
 const pages = ['plan', 'team', 'shifts', 'rules', 'files'] as const;
 type Page = (typeof pages)[number];
 

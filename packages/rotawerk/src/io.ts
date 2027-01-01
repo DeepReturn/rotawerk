@@ -40,8 +40,8 @@ const readDate = (text: string, near: number): number => {
   return [year - 1, year, year + 1].map(make).filter((d) => !Number.isNaN(d)).sort((a, b) => Math.abs(a - near) - Math.abs(b - near))[0] ?? NaN;
 };
 
-const absenceWords = new Map<string, Absence['kind']>(Object.entries({ ferien: 'vacation', vacation: 'vacation', holiday: 'vacation', urlaub: 'vacation', krank: 'sick', sick: 'sick', unfall: 'sick', abwesend: 'other', absent: 'other' } as const));
-const freeWords = new Set(['', '-', '–', '.', '/', 'x', 'frei', 'off', 'free', 'ruhetag']);
+const absenceWords = new Map<string, Absence['kind']>(Object.entries({ ferien: 'vacation', vacation: 'vacation', holiday: 'vacation', urlaub: 'vacation', krank: 'sick', sick: 'sick', unfall: 'sick', abwesend: 'other', absent: 'other', vacances: 'vacation', malade: 'sick', maladie: 'sick', accident: 'sick' } as const));
+const freeWords = new Set(['', '-', '–', '.', '/', 'x', 'frei', 'off', 'free', 'ruhetag', 'congé']);
 const palette = ['#b86a00', '#2f6fb3', '#5b4a9c', '#4f7a5a', '#b3462f', '#1f7a8c', '#8a5a7a', '#6b6b2f'];
 
 /** A free letter. X is left out, because many tables use it for a day off. */
@@ -230,7 +230,7 @@ export const exportHtml = (r: Roster, language = 'de'): string => {
     sheets.push(`<table><thead><tr><th>${m.page.person}</th>${head}<th>${m.page.hours}</th><th>${m.page.contract}</th></tr></thead><tbody>${body}</tbody></table>`);
   }
   const legend = r.shifts.map((s) => `<li><b style="background:${html(s.color ?? '#5d6b73')}">${html(s.code)}</b> ${html(s.name)}, ${s.start}–${s.end}, ${s.breakMinutes} min ${m.page.break}</li>`).join('');
-  return `<!doctype html><html lang="${language === 'de' ? 'de-CH' : 'en'}"><meta charset="utf-8"><title>${html(r.name)}</title><style>
+  return `<!doctype html><html lang="${language === 'de' ? 'de-CH' : language === 'fr' ? 'fr-CH' : 'en'}"><meta charset="utf-8"><title>${html(r.name)}</title><style>
 @page{size:A4 landscape;margin:10mm}body{font:12px system-ui,sans-serif;color:#14242a;margin:16px}h1{font-size:18px;margin:0 0 10px}table{border-collapse:collapse;width:100%;margin-bottom:14px;break-inside:avoid}
 th,td{border:1px solid #ccd6da;padding:2px;text-align:center;font-weight:400}tbody th{text-align:left;padding:2px 6px;white-space:nowrap}.sun{background:#f6e3e0}.mon{border-left:2px solid #6b7f88}.sum{white-space:nowrap}
 b{display:inline-block;min-width:1.5em;padding:1px 3px;border-radius:3px;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px}small{color:#586a72}</style>

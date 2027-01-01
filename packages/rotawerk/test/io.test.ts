@@ -73,3 +73,10 @@ it('has the same placeholders in every language', () => {
   const marks = (t: string) => (t.match(/\{[^}]+\}/g) ?? []).sort();
   for (const m of Object.values(locales)) for (const [k, t] of Object.entries(m.rules)) expect([k, marks(t)]).toEqual([k, marks(locales.en!.rules[k as keyof typeof m.rules])]);
 });
+
+it('reads French absence words and marks the printed page as Swiss French', () => {
+  const x = importGrid(emptyRoster('x', '2027-02-01'), 'Nom;01.02.;02.02.;03.02.;04.02.;05.02.\nAnne;Vacances;Malade;maladie;accident;Congé');
+  expect(x.unknown).toEqual([]);
+  expect(x.roster.absences.map((a) => [a.kind, a.from, a.to])).toEqual([['vacation', '2027-02-01', '2027-02-01'], ['sick', '2027-02-02', '2027-02-04']]);
+  expect(exportHtml(x.roster, 'fr')).toContain('<html lang="fr-CH">');
+});
