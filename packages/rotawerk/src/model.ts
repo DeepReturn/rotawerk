@@ -2,6 +2,8 @@ import { businesses, type Business } from './business.js';
 import { toDay, toIso, toMinutes, weekday } from './dates.js';
 
 export const FORMAT = 'rotawerk/1';
+/** Far more than one team needs. Longer lists would freeze the page. */
+export const LIMITS = { shifts: 200, people: 300, holidays: 1_000, needs: 20_000, absences: 20_000, wishes: 20_000, assignments: 300_000 };
 
 export interface ShiftType {
   id: string;
@@ -104,6 +106,11 @@ export const validateRoster = (value: unknown): string[] => {
     if (!Array.isArray(v)) { out.push(`${key} must be a list.`); return []; }
     return v.filter((x, i) => isObject(x) || (out.push(`${key}[${i}] must be an object.`), false));
   };
+  for (const [key, max] of Object.entries(LIMITS)) {
+    const v = value[key];
+    if (Array.isArray(v) && v.length > max) out.push(`${key} has ${v.length} entries, at most ${max} are possible.`);
+  }
+  if (out.length) return out;
   text(value.name, 'name');
   date(value.start, 'start');
   if (typeof value.start === 'string' && !Number.isNaN(toDay(value.start)) && weekday(toDay(value.start)) !== 0) out.push('start must be a Monday.');

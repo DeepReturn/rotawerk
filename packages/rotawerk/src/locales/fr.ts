@@ -52,6 +52,7 @@ export const fr: Messages = {
     noDates: 'Aucune ligne avec des dates. La première ligne doit avoir une date par colonne, par exemple 01.02.2027 ou 01.02.',
     dateTwice: 'Une date apparaît deux fois dans la première ligne.',
     tooLong: 'Les dates couvrent plus de 26 semaines.',
+    tooMany: 'Le tableau est trop grand. Un planning contient au plus 300 personnes et 200 types de service.',
     noRows: 'Aucune ligne avec un nom sous les dates.',
     personTwice: 'apparaît deux fois, deuxième ligne ignorée',
   },

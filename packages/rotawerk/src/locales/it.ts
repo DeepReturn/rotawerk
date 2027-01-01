@@ -52,6 +52,7 @@ export const it: Messages = {
     noDates: 'Nessuna riga con date. La prima riga deve avere una data per colonna, per esempio 01.02.2027 o 01.02.',
     dateTwice: 'Una data compare due volte nella prima riga.',
     tooLong: 'Le date coprono più di 26 settimane.',
+    tooMany: 'La tabella è troppo grande. Un piano contiene al massimo 300 persone e 200 tipi di turno.',
     noRows: 'Nessuna riga con un nome sotto le date.',
     personTwice: 'compare due volte, seconda riga ignorata',
   },

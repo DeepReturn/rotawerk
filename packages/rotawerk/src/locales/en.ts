@@ -1,7 +1,7 @@
 import type { RuleId } from '../rules.js';
 
 /** {a} and {b} are replaced by numbers. {a:h} prints minutes as hours, {a:t} as a time of day. */
-export interface Messages { rules: Record<RuleId, string>; weekdays: string[]; absence: Record<'vacation' | 'sick' | 'other', string>; absenceShort: Record<'vacation' | 'sick' | 'other', string>; shortage: Record<'hours' | 'day' | 'sunday', string>; files: Record<'noDates' | 'dateTwice' | 'tooLong' | 'noRows' | 'personTwice', string>; page: Record<'person' | 'hours' | 'contract' | 'open' | 'problems' | 'none' | 'legend' | 'break' | 'now' | 'wantsOff', string> }
+export interface Messages { rules: Record<RuleId, string>; weekdays: string[]; absence: Record<'vacation' | 'sick' | 'other', string>; absenceShort: Record<'vacation' | 'sick' | 'other', string>; shortage: Record<'hours' | 'day' | 'sunday', string>; files: Record<'noDates' | 'dateTwice' | 'tooLong' | 'tooMany' | 'noRows' | 'personTwice', string>; page: Record<'person' | 'hours' | 'contract' | 'open' | 'problems' | 'none' | 'legend' | 'break' | 'now' | 'wantsOff', string> }
 
 export const en: Messages = {
   rules: {
@@ -55,6 +55,7 @@ export const en: Messages = {
     noDates: 'No row with dates found. The first row needs one date per column, such as 01.02.2027 or 01.02.',
     dateTwice: 'A date appears twice in the first row.',
     tooLong: 'The dates cover more than 26 weeks.',
+    tooMany: 'The table is too large. One roster holds at most 300 people and 200 shift types.',
     noRows: 'No rows with names found under the dates.',
     personTwice: 'appears twice, second row skipped',
   },

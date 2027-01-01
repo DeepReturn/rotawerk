@@ -19,7 +19,11 @@ const help = `Rotawerk: staff rosters that respect Swiss working hours
 
 check ends with exit code 1 if a legal rule is broken.`;
 
-const fail = (text: string): never => { console.error(text); process.exit(2); };
+/** Names from a file must not be able to control the terminal. */
+const clean = (text: string): string => text.replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/g, '');
+const print = (text: string): void => console.log(clean(text));
+const warn = (text: string): void => console.error(clean(text));
+const fail = (text: string): never => { warn(text); process.exit(2); };
 
 const main = () => {
   const { values: o, positionals } = parseArgs({
@@ -30,9 +34,9 @@ const main = () => {
     },
   });
   const [command, file] = positionals;
-  if (!command || o.help) { console.log(help); return; }
+  if (!command || o.help) { print(help); return; }
   const lang = o.lang ?? 'en';
-  const write = (text: string) => { if (o.out) { writeFileSync(o.out, text); console.error(`Wrote ${o.out}`); } else process.stdout.write(text); };
+  const write = (text: string) => { if (o.out) { writeFileSync(o.out, text); warn(`Wrote ${o.out}`); } else process.stdout.write(text); };
   const json = (r: Roster) => write(JSON.stringify(r, null, 2) + '\n');
   const load = (path = file): Roster => parseRoster(readFileSync(path ?? fail('Name a roster file.'), 'utf8'));
   const number = (v: string | undefined, name: string, fallback: number) => {
@@ -46,25 +50,25 @@ const main = () => {
       const base = o.into ? load(o.into) : emptyRoster('Roster', toIso(mondayOf(Math.floor(Date.now() / 864e5))));
       const x = importGrid(base, readFileSync(file ?? fail('Name a table.'), 'utf8'));
       json(x.roster);
-      console.error(`${x.people} people, ${x.assignments} shifts, ${x.shifts} new shift types.`);
-      if (x.unknown.length) console.error(`Not read:\n  ${x.unknown.join('\n  ')}`);
+      warn(`${x.people} people, ${x.assignments} shifts, ${x.shifts} new shift types.`);
+      if (x.unknown.length) warn(`Not read:\n  ${x.unknown.join('\n  ')}`);
       return;
     }
     case 'check': {
       const r = load();
       const k = checkRoster(r);
-      if (k.findings.length) console.log(reportText(r, lang));
-      console.log(`${k.errors} errors, ${k.warnings} warnings.`);
+      if (k.findings.length) print(reportText(r, lang));
+      print(`${k.errors} errors, ${k.warnings} warnings.`);
       if (k.errors) process.exitCode = 1;
       return;
     }
     case 'plan': {
       const r = load();
-      for (const s of shortages(r)) console.error(`${s.date ? `${s.date}: ` : ''}${explainShortage(s, lang)}`);
+      for (const s of shortages(r)) warn(`${s.date ? `${s.date}: ` : ''}${explainShortage(s, lang)}`);
       const x = solve(r, { timeMs: number(o.time, 'time', 20) * 1000, seed: number(o.seed, 'seed', 1), keep: o.keep });
       json({ ...r, assignments: x.assignments });
-      if (!r.shifts.some((s) => s.need.some(Boolean)) && !r.needs.some((n) => n.count)) { console.error('No shift says how many people it needs, so nothing was planned.'); return; }
-      console.error(x.open ? `${x.open} places stay open. "rotawerk who" shows why.` : 'Every place is filled.');
+      if (!r.shifts.some((s) => s.need.some(Boolean)) && !r.needs.some((n) => n.count)) { warn('No shift says how many people it needs, so nothing was planned.'); return; }
+      warn(x.open ? `${x.open} places stay open. "rotawerk who" shows why.` : 'Every place is filled.');
       return;
     }
     case 'who': {
@@ -73,7 +77,7 @@ const main = () => {
       const s = r.shifts.find((x) => x.code === o.shift || x.id === o.shift) ?? fail('--shift must be the code of a shift.');
       for (const c of candidates(r, o.date, s.id)) {
         const why = [...c.findings.map((f) => explain(f, lang)), ...(c.current ? [`${messagesFor(lang).page.now} ${r.shifts.find((x) => x.id === c.current)!.name}`] : []), ...(c.wantsOff ? [messagesFor(lang).page.wantsOff] : [])];
-        console.log(`${c.fit.padEnd(5)} ${r.people.find((p) => p.id === c.person)!.name}  ${c.overMinutes > 0 ? '+' : ''}${toHours(c.overMinutes)} h${why.length ? `  ${why.join('; ')}` : ''}`);
+        print(`${c.fit.padEnd(5)} ${r.people.find((p) => p.id === c.person)!.name}  ${c.overMinutes > 0 ? '+' : ''}${toHours(c.overMinutes)} h${why.length ? `  ${why.join('; ')}` : ''}`);
       }
       return;
     }

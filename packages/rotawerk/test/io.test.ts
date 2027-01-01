@@ -1,5 +1,10 @@
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { checkRoster, demoRoster, emptyRoster, exportCsv, exportHtml, exportIcs, importGrid, locales, parseRoster, solve, validateRoster } from '../src/index.js';
+import { LIMITS, messagesFor, type Roster, checkRoster, demoRoster, emptyRoster, exportCsv, exportHtml, exportIcs, importGrid, locales, parseRoster, solve, validateRoster } from '../src/index.js';
 import { roster } from './helpers.js';
 
 describe('roster files', () => {
@@ -86,4 +91,35 @@ it('reads Italian absence words and marks the printed page as Swiss Italian', ()
   expect(x.unknown).toEqual([]);
   expect(x.roster.absences.map((a) => [a.kind, a.from, a.to])).toEqual([['vacation', '2027-02-01', '2027-02-01'], ['sick', '2027-02-02', '2027-02-04'], ['other', '2027-02-05', '2027-02-05']]);
   expect(exportHtml(x.roster, 'it')).toContain('<html lang="it-CH">');
+});
+
+describe('files that are too large', () => {
+  const many = (n: number, x: object) => Array.from({ length: n }, (_, i) => ({ ...x, id: `x${i}` }));
+  it('are refused, and the limit itself works', () => {
+    const r = roster('D');
+    const shifts = [...r.shifts, ...many(LIMITS.shifts - r.shifts.length, r.shifts[0]!)] as Roster['shifts'];
+    expect(validateRoster({ ...r, shifts })).toEqual([]);
+    expect(validateRoster({ ...r, shifts: [...shifts, { ...shifts[0]!, id: 'more' }] })).toEqual([`shifts has ${LIMITS.shifts + 1} entries, at most ${LIMITS.shifts} are possible.`]);
+    expect(validateRoster({ ...r, people: many(40_000, r.people[0]!), assignments: [] })).toHaveLength(1);
+  });
+  it('are refused as tables, with a clear message', () => {
+    const table = (n: number) => `;01.02.2027;02.02.2027\n${Array.from({ length: n }, (_, i) => `P${i};08:00-17:00;`).join('\n')}`;
+    const empty = { ...roster(''), people: [], weeks: 1 };
+    expect(importGrid(empty, table(LIMITS.people)).people).toBe(LIMITS.people);
+    expect(() => importGrid(empty, table(LIMITS.people + 1), 'de')).toThrow('höchstens 300 Personen');
+    const times = Array.from({ length: LIMITS.shifts + 1 }, (_, i) => `P${i};${String(i % 24).padStart(2, '0')}:${String(Math.floor(i / 24)).padStart(2, '0')}-12:59;`);
+    expect(() => importGrid({ ...empty, shifts: [] }, `;01.02.2027;02.02.2027\n${times.join('\n')}`)).toThrow('200 shift types');
+  });
+});
+
+describe('the command line', () => {
+  it('prints no control characters from a file', () => {
+    const file = join(mkdtempSync(join(tmpdir(), 'rotawerk-')), 't.csv');
+    writeFileSync(file, 'x;01.02.2027;02.02.2027\nEve\u001b]0;bad\u0007;\u001b[31mred;');
+    const run = spawnSync(process.execPath, [fileURLToPath(new URL('../dist/cli.js', import.meta.url)), 'import', file], { encoding: 'utf8' });
+    rmSync(dirname(file), { recursive: true });
+    expect(run.stderr).toContain('Not read');
+    expect(run.stderr).not.toMatch(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/);
+  });
+  it('knows only its own languages', () => expect(messagesFor('constructor')).toBe(messagesFor('en')));
 });

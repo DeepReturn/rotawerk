@@ -1,5 +1,5 @@
 import { checkRoster, demoRoster, emptyRoster, periodDays, type Roster } from 'rotawerk';
-import { useEffect, useMemo, useState } from 'react';
+import { Component, useEffect, useMemo, useState } from 'react';
 import { FilesPage } from './FilesPage';
 import { I18n, languages, put } from './i18n';
 import { usePlanner } from './planner';
@@ -10,7 +10,7 @@ import { damaged, download, redo, undo, update, useStore } from './store';
 import { TeamPage } from './TeamPage';
 
 const saved = (): string => { try { return localStorage.getItem('rotawerk.language') ?? ''; } catch { return ''; } };
-const firstLanguage = () => (languages[saved()] ? saved() : navigator.language.startsWith('de') ? 'de' : navigator.language.startsWith('fr') ? 'fr' : navigator.language.startsWith('it') ? 'it' : 'en');
+const firstLanguage = () => (Object.hasOwn(languages, saved()) ? saved() : navigator.language.startsWith('de') ? 'de' : navigator.language.startsWith('fr') ? 'fr' : navigator.language.startsWith('it') ? 'it' : 'en');
 const pages = ['plan', 'team', 'shifts', 'rules', 'files'] as const;
 type Page = (typeof pages)[number];
 
@@ -30,7 +30,7 @@ export function App() {
   const pick = <select aria-label={t.language} value={language} onChange={(e) => setLanguage(e.target.value)}>{Object.entries(languages).map(([k, l]) => <option key={k} value={k}>{l.label}</option>)}</select>;
   return (
     <I18n.Provider value={{ language, t }}>
-      {roster ? <Workspace {...{ roster, canUndo, canRedo, storageFailed, page, setPage, pick, t }} /> : (
+      {roster ? <Rescue roster={roster} t={t}><Workspace {...{ roster, canUndo, canRedo, storageFailed, page, setPage, pick, t }} /></Rescue> : (
         <main className="welcome">
           <div className="welcome-top"><Logo />{pick}</div>
           <h1>{t.tagline}</h1><p className="lead">{t.lead}</p>
@@ -46,6 +46,22 @@ export function App() {
       )}
     </I18n.Provider>
   );
+}
+
+/** Shown instead of a blank page if a roster breaks the app. */
+class Rescue extends Component<{ roster: Roster; t: Props['t']; children: React.ReactNode }, { failed: boolean }> {
+  override state = { failed: false };
+  static getDerivedStateFromError = () => ({ failed: true });
+  override render() {
+    const { roster, t, children } = this.props;
+    if (!this.state.failed) return children;
+    return (
+      <main className="welcome"><div className="notice bad" role="alert"><p>{t.damaged}</p><div className="row">
+        <button onClick={() => download('rotawerk-damaged.json', JSON.stringify(roster), 'application/json')}>{t.save}</button>
+        <button onClick={() => update(undefined)}>{t.fresh}</button>
+      </div></div></main>
+    );
+  }
 }
 
 interface Props { roster: Roster; canUndo: boolean; canRedo: boolean; storageFailed: boolean; page: Page; setPage: (p: Page) => void; pick: React.ReactNode; t: (typeof languages)[string]['text'] }

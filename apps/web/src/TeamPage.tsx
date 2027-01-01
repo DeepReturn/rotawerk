@@ -1,4 +1,4 @@
-import { messagesFor, type AbsenceKind, type Person, type Roster } from 'rotawerk';
+import { LIMITS, messagesFor, type AbsenceKind, type Person, type Roster } from 'rotawerk';
 import { useState } from 'react';
 import { addAbsence, cutAbsence, removePerson } from './edit';
 import { Field } from './Field';
@@ -24,7 +24,7 @@ export function TeamPage({ roster }: { roster: Roster }) {
   return (
     <div className="narrow-page two">
       <div className="box">
-        <button className="primary" onClick={add}>{t.addPerson}</button>
+        <button className="primary" disabled={roster.people.length >= LIMITS.people} onClick={add}>{t.addPerson}</button>
         <ul className="list">{roster.people.map((x) => <li key={x.id}><button aria-current={x.id === p?.id || undefined} onClick={() => setPicked(x.id)}>{x.name || '–'}<small>{x.percent}%</small></button></li>)}</ul>
       </div>
       {p && (

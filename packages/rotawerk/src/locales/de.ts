@@ -52,6 +52,7 @@ export const de: Messages = {
     noDates: 'Keine Zeile mit Daten gefunden. Die oberste Zeile braucht ein Datum pro Spalte, zum Beispiel 01.02.2027 oder 01.02.',
     dateTwice: 'Ein Datum kommt in der obersten Zeile zweimal vor.',
     tooLong: 'Die Daten umfassen mehr als 26 Wochen.',
+    tooMany: 'Die Tabelle ist zu gross. Ein Dienstplan fasst höchstens 300 Personen und 200 Dienstarten.',
     noRows: 'Unter den Daten stehen keine Zeilen mit Namen.',
     personTwice: 'kommt zweimal vor, zweite Zeile übersprungen',
   },
