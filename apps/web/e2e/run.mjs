@@ -35,6 +35,8 @@ async function test(name, run, { address = url, ...options } = {}) {
 }
 
 const status = (page) => page.getByTestId('status');
+// The page scrolls inside, so the boxes are measured as well.
+const tooWide = (page) => page.evaluate(() => Math.max(document.documentElement.scrollWidth, ...[...document.querySelectorAll('.box')].map((e) => Math.ceil(e.getBoundingClientRect().right))) - window.innerWidth);
 const nav = (page, name) => page.getByRole('navigation').getByRole('button', { name }).click();
 async function planDemo(page) {
   await page.getByRole('button', { name: 'Open the example' }).click();
@@ -185,7 +187,7 @@ await Promise.all([
     assert.ok(lastTab <= 0, `the last tab is cut off by ${lastTab}px`);
     for (const name of ['Dienstplan', 'Team', 'Dienste', 'Regeln', 'Dateien']) {
       await nav(page, name);
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      const overflow = await tooWide(page);
       assert.ok(overflow <= 0, `${name} is ${overflow}px too wide`);
       if (shots) await page.screenshot({ path: `${shots}/phone-${name}.png` });
     }
@@ -200,7 +202,7 @@ await Promise.all([
     await page.getByRole('button', { name: 'Ouvrir l’exemple' }).click();
     for (const name of ['Planning', 'Équipe', 'Services', 'Règles', 'Fichiers']) {
       await nav(page, name);
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      const overflow = await tooWide(page);
       assert.ok(overflow <= 0, `${name} is ${overflow}px too wide`);
       if (shots) await page.screenshot({ path: `${shots}/phone-fr-${name}.png` });
     }
@@ -210,7 +212,7 @@ await Promise.all([
     await page.getByRole('button', { name: 'Aprire l’esempio' }).click();
     for (const name of ['Piano', 'Team', 'Turni', 'Regole', 'File']) {
       await nav(page, name);
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      const overflow = await tooWide(page);
       assert.ok(overflow <= 0, `${name} is ${overflow}px too wide`);
       if (shots) await page.screenshot({ path: `${shots}/phone-it-${name}.png` });
     }
