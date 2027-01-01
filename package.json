@@ -1,0 +1,16 @@
+{
+  "name": "rotawerk-monorepo",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "build": "npm run build -w rotawerk && npm run build -w @rotawerk/web",
+    "dev": "npm run build -w rotawerk && npm run dev -w @rotawerk/web",
+    "test": "npm run build -w rotawerk && vitest run --root packages/rotawerk",
+    "typecheck": "tsc -p packages/rotawerk --noEmit && tsc -p apps/web --noEmit",
+    "e2e": "npm run e2e -w @rotawerk/web"
+  },
+  "engines": { "node": ">=22.12" },
+  "devDependencies": { "typescript": "^7.1.2", "vitest": "^5.1.2", "@types/node": "^22.0.0" }
+}

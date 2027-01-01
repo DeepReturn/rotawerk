@@ -1,0 +1,231 @@
+import { OFF, workIn, type Compiled } from './compile.js';
+import { weekday } from './dates.js';
+
+export type Level = 'error' | 'warn' | 'info';
+
+/** Where each rule comes from. Rules without an article are about the plan, not about the law. */
+export const ruleSources = {
+  'shift-break': 'ArG Art. 15',
+  'shift-span': 'ArG Art. 10',
+  'night-length': 'ArG Art. 17a',
+  'night-permit': 'ArG Art. 16, 17',
+  'sunday-permit': 'ArG Art. 18, 19',
+  rest: 'ArG Art. 15a',
+  'rest-twice': 'ArG Art. 15a',
+  'rest-average': 'ArG Art. 15a',
+  'rest-short': 'ArG Art. 15a',
+  'week-hours': 'ArG Art. 9',
+  'days-in-row': 'ArGV 1 Art. 21',
+  'sunday-rest': 'ArGV 1 Art. 21',
+  'sunday-second': 'ArG Art. 20',
+  'sunday-replacement': 'ArG Art. 20, ArGV 1 Art. 21',
+  'sunday-replacement-open': 'ArG Art. 20, ArGV 1 Art. 21',
+  'sunday-time-off': 'ArG Art. 20, ArGV 1 Art. 21',
+  'half-day': 'ArG Art. 21, ArGV 1 Art. 20',
+  'youth-age': 'ArG Art. 30',
+  'youth-rest': 'ArGV 5 Art. 16',
+  'youth-hours': 'ArG Art. 31',
+  'youth-span': 'ArG Art. 31',
+  'youth-evening': 'ArG Art. 31',
+  'youth-sunday': 'ArG Art. 31',
+  'two-rest-days': 'L-GAV Art. 16',
+  overlap: null,
+  understaffed: null,
+  overstaffed: null,
+  absent: null,
+  'shift-not-allowed': null,
+  'weekday-off': null,
+} as const;
+export type RuleId = keyof typeof ruleSources;
+
+/**
+ * day is a day index inside the period, a and b are the numbers the message needs. at is the day the
+ * problem really belongs to, which can lie outside the period and keeps two problems on one day apart.
+ */
+export type Emit = (rule: RuleId, level: Level, day: number, a: number | undefined, b: number | undefined, at: number) => void;
+
+const lessIsWorse = new Set<RuleId>(['rest', 'rest-twice', 'rest-average', 'rest-short', 'youth-rest', 'sunday-rest']);
+/** Compares two findings of the same rule on the same day. A higher number is worse. */
+export const badness = (rule: RuleId, a = 0): number => (lessIsWorse.has(rule) ? -a : a);
+
+const REST = 660;
+const REST_MIN = 480;
+const WEEKLY_REST = 35 * 60;
+
+/** Checks one person's days. The planner and the report share this function, so they can't disagree. */
+export const checkLine = (c: Compiled, personIndex: number, line: Int16Array, out: Emit): void => {
+  const p = c.people[personIndex]!;
+  const { shifts, holy, days, first, last, knownFrom, knownTo } = c;
+  const minor = p.person.birthDate !== undefined;
+  const inPeriod = (d: number) => d >= first && d < last;
+  // from and to are the days that take part. A problem that reaches across the border of the
+  // period belongs to both sides and is shown on the nearest day.
+  const emit = (rule: RuleId, level: Level, d: number, a?: number, b?: number, from = d, to = d, at = d): void => {
+    if (from < last && to >= first) out(rule, level, Math.min(Math.max(d, first), last - 1), a, b, at);
+  };
+  const startOf = (d: number) => d * 1440 + shifts[line[d]!]!.start;
+  const endOf = (d: number) => d * 1440 + shifts[line[d]!]!.end;
+
+  const worked: number[] = [];
+  for (let d = 0; d < days; d++) if (line[d] !== OFF) worked.push(d);
+  if (!worked.length) return;
+
+  // Single days
+  for (const d of worked) {
+    if (!inPeriod(d)) continue;
+    const s = shifts[line[d]!]!;
+    if (p.absent[d]) emit('absent', 'error', d);
+    if (!p.mayWork[line[d]!]) emit('shift-not-allowed', 'warn', d);
+    if (p.weekdaysOff[weekday(c.base + d)]) emit('weekday-off', 'warn', d);
+    if (!minor) continue;
+    const age = p.age(d);
+    if (age >= 18) continue;
+    if (age < 15) emit('youth-age', 'error', d, age);
+    if (s.work > 540) emit('youth-hours', 'error', d, s.work);
+    if (s.span > 720) emit('youth-span', 'error', d, s.span);
+    const latest = age < 16 ? 1200 : 1320;
+    if (!p.person.youthException && (s.end > latest || s.start < 360)) emit('youth-evening', 'error', d, 360, latest);
+  }
+
+  // Daily rest
+  for (let i = 1; i < worked.length; i++) {
+    const a = worked[i - 1]!;
+    const b = worked[i]!;
+    const gap = startOf(b) - endOf(a);
+    // A rest that reaches past the period is reported on its last shift.
+    const on = b >= last ? a : b;
+    if (gap < 0) { emit('overlap', 'error', on, -gap, undefined, a, b, b); continue; }
+    if (minor && p.age(b) < 18) {
+      if (gap < 720) emit('youth-rest', 'error', on, gap, undefined, a, b, b);
+      continue;
+    }
+    if (gap >= REST) continue;
+    if (gap < REST_MIN) { emit('rest', 'error', on, gap, undefined, a, b, b); continue; }
+    const monday = b - weekday(c.base + b);
+    let earlier = false;
+    for (let j = i - 1; j > 0 && worked[j]! >= monday; j--) {
+      const g = startOf(worked[j]!) - endOf(worked[j - 1]!);
+      if (g < REST) { earlier = true; break; }
+    }
+    if (earlier) { emit('rest-twice', 'error', on, gap, undefined, monday - 1, b, b); continue; }
+    // The average over this week and the one before or after. Whole free days are not counted as daily rest.
+    const average = (from: number) => {
+      let sum = 0;
+      let n = 0;
+      for (let j = 1; j < worked.length; j++) {
+        const d = worked[j]!;
+        if (d < from || d >= from + 14) continue;
+        sum += startOf(d) - endOf(worked[j - 1]!) - 1440 * (d - worked[j - 1]! - 1);
+        n++;
+      }
+      return sum / n;
+    };
+    const best = Math.max(average(monday), average(monday - 7));
+    if (best < REST) emit('rest-average', 'error', on, gap, Math.floor(best), monday - 8, b, b);
+    else emit('rest-short', 'warn', on, gap, undefined, a, b, b);
+  }
+
+  // Days in a row
+  let run = 0;
+  for (let i = 0; i < worked.length; i++) {
+    run = i && worked[i - 1] === worked[i]! - 1 ? run + 1 : 1;
+    if (run > 6 && worked[i + 1] !== worked[i]! + 1) {
+      emit('days-in-row', 'error', worked[i]!, run, undefined, worked[i]! - run + 1, worked[i]!);
+    }
+  }
+
+  // Weeks
+  for (let monday = 0; monday < days; monday += 7) {
+    // The week after the period still gets the hours of a last night shift.
+    if (monday + 7 <= first || monday > last) continue;
+    const spill = monday > 0 && line[monday - 1] !== OFF && endOf(monday - 1) > monday * 1440;
+    let minutes = 0;
+    let count = 0;
+    for (let d = Math.max(0, monday - 1); d < monday + 7; d++) {
+      if (line[d] === OFF) continue;
+      if (d >= monday) count++;
+      minutes += workIn(shifts[line[d]!]!, d, monday * 1440, (monday + 7) * 1440);
+    }
+    const limit = p.person.weeklyMax * 60;
+    if (minutes > limit) emit('week-hours', 'error', monday, minutes, limit, spill ? monday - 1 : monday, monday + 6);
+    if (c.roster.settings.twoRestDays && count > 5) emit('two-rest-days', 'warn', monday, count);
+    if (count > 5) {
+      let free = false;
+      for (let d = monday; d < monday + 6 && !free; d++) {
+        // A whole free day in such a week is the replacement for Sunday and doesn't count as the half-day.
+        if (line[d] === OFF) continue;
+        const busy = (from: number, to: number) => [d - 1, d].some((e) => e >= 0 && line[e] !== OFF && startOf(e) < d * 1440 + to && endOf(e) > d * 1440 + from);
+        free = !busy(360, 840) || !busy(720, 1200);
+      }
+      if (!free) emit('half-day', 'warn', monday, count);
+    }
+  }
+
+  // Sundays and public holidays, always from 23:00 to 23:00
+  const sundayWork = (d: number): number => {
+    let minutes = 0;
+    for (let e = Math.max(0, d - 1); e <= d; e++) if (line[e] !== OFF) minutes += workIn(shifts[line[e]!]!, e, d * 1440 - 60, d * 1440 + 1380);
+    return minutes;
+  };
+  /** Length of the free time around a moment, or 0 if the person is at work then. */
+  let restFrom = 0;
+  let restTo = 0;
+  const restAround = (from: number, to: number): number => {
+    restFrom = 0;
+    restTo = days;
+    let before = -Infinity;
+    let after = Infinity;
+    for (const d of worked) {
+      const s = startOf(d);
+      const e = endOf(d);
+      if (s < to && e > from) return 0;
+      if (e <= from && e > before) { before = e; restFrom = d; }
+      if (s >= to && s < after) { after = s; restTo = d; }
+    }
+    return after - before;
+  };
+  const used = new Set<number>();
+  let lastSunday = -99;
+  for (let d = 0; d < days; d++) {
+    if (!holy[d] || d < knownFrom || d >= knownTo) continue;
+    const minutes = sundayWork(d);
+    const isSunday = weekday(c.base + d) === 6;
+    if (!minutes) {
+      const rest = restAround(d * 1440 - 60, d * 1440 + 1380);
+      if (isSunday && rest < WEEKLY_REST) emit('sunday-rest', 'error', d, rest, undefined, restFrom, restTo);
+      continue;
+    }
+    if (minor && p.age(d) < 18 && !p.person.youthException) emit('youth-sunday', 'error', d, undefined, undefined, d - 1, d);
+    if (isSunday) {
+      if (c.roster.settings.everySecondSunday && lastSunday === d - 7) emit('sunday-second', 'error', d, undefined, undefined, d - 8, d);
+      lastSunday = d;
+    }
+    if (minutes <= 300) { emit('sunday-time-off', 'info', d, minutes, undefined, d - 1, d); continue; }
+    let found = false;
+    for (let e = Math.max(d - 7, knownFrom); e <= Math.min(d + 7, knownTo - 1) && !found; e++) {
+      if (holy[e] || used.has(e) || restAround(e * 1440 + 360, e * 1440 + 1200) < WEEKLY_REST) continue;
+      used.add(e);
+      found = true;
+    }
+    if (found) continue;
+    if (d - 7 < knownFrom || d + 7 >= knownTo) emit('sunday-replacement-open', 'info', d, undefined, undefined, d - 6, d + 6);
+    else emit('sunday-replacement', 'error', d, undefined, undefined, d - 6, d + 6);
+  }
+};
+
+/** Checks that concern a shift itself and not a person. */
+export const checkShift = (s: Compiled['shifts'][number], nightPermit: boolean, emit: (rule: RuleId, a?: number, b?: number) => void): void => {
+  const needed = s.work > 540 ? 60 : s.work > 420 ? 30 : s.work > 330 ? 15 : 0;
+  const pause = s.span - s.work;
+  if (pause < needed) emit('shift-break', pause, needed);
+  if (s.span > 840) emit('shift-span', s.span);
+  if (!s.night) return;
+  if (s.work > 540 || s.span > 600) emit('night-length', s.work, s.span);
+  if (!nightPermit) emit('night-permit');
+};
+
+/** True if a shift on this day index touches a Sunday or public holiday, from 23:00 to 23:00. */
+export const touchesHoly = (c: Compiled, shift: number, day: number): boolean => {
+  const s = c.shifts[shift]!;
+  return (c.holy[day] === 1 && s.start < 1380) || (day + 1 < c.days && c.holy[day + 1] === 1 && s.end > 1380);
+};

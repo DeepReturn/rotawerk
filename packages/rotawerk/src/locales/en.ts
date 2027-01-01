@@ -1,0 +1,55 @@
+import type { RuleId } from '../rules.js';
+
+/** {a} and {b} are replaced by numbers. {a:h} prints minutes as hours, {a:t} as a time of day. */
+export interface Messages { rules: Record<RuleId, string>; weekdays: string[]; absence: Record<'vacation' | 'sick' | 'other', string>; absenceShort: Record<'vacation' | 'sick' | 'other', string>; shortage: Record<'hours' | 'day' | 'sunday', string>; files: Record<'noDates' | 'dateTwice' | 'tooLong' | 'noRows' | 'personTwice', string>; page: Record<'person' | 'hours' | 'contract' | 'open' | 'problems' | 'none' | 'legend' | 'break' | 'now' | 'wantsOff', string> }
+
+export const en: Messages = {
+  rules: {
+    'shift-break': 'Break of {a} minutes, but this shift needs {b}',
+    'shift-span': 'The shift spans {a:h} hours with breaks, the limit is 14',
+    'night-length': 'Night shift with {a:h} hours of work within {b:h}. Allowed are 9 hours within 10',
+    'night-permit': 'Night work needs a permit or an exception for your type of business',
+    'sunday-permit': 'Work on Sundays and public holidays needs a permit or an exception for your type of business',
+    rest: 'Only {a:h} hours of rest before this shift, at least 8 are needed even as an exception',
+    'rest-twice': 'Rest of {a:h} hours, the second one under 11 in this week',
+    'rest-average': 'Rest of {a:h} hours, and the average over two weeks is only {b:h} instead of 11',
+    'rest-short': 'Rest of {a:h} hours. Allowed once a week, but no overtime in this shift',
+    'week-hours': '{a:h} hours in this week, the legal maximum is {b:h}',
+    'days-in-row': '{a} working days in a row, 6 are allowed',
+    'sunday-rest': 'The free Sunday comes with only {a:h} hours of rest in one piece instead of 35',
+    'sunday-second': 'Second working Sunday in a row, one in two weeks must be free',
+    'sunday-replacement': 'No replacement rest day for this Sunday or holiday in the week before or after',
+    'sunday-replacement-open': 'Replacement rest day still to plan, in the week before or after',
+    'sunday-time-off': '{a:h} hours on a Sunday or holiday. Give the same time off within four weeks',
+    'half-day': '{a} working days in this week without a free half-day',
+    'youth-age': 'Under 15, which is only allowed in special cases',
+    'youth-rest': 'Only {a:h} hours of rest, people under 18 need 12',
+    'youth-hours': '{a:h} hours of work, people under 18 may work 9 per day',
+    'youth-span': 'The working day spans {a:h} hours, people under 18 may have 12',
+    'youth-evening': 'People this age may only work from {a:t} to {b:t}',
+    'youth-sunday': 'People under 18 may not work on Sundays and holidays without an exception',
+    'two-rest-days': '{a} working days in this week, the agreement plans two rest days',
+    overlap: 'Overlaps the shift of the day before by {a:h} hours',
+    understaffed: '{a} of {b} places filled',
+    overstaffed: '{a} people planned, {b} needed',
+    absent: 'Planned during an absence',
+    'shift-not-allowed': 'This person is not set up for this shift',
+    'weekday-off': 'This person never works on this weekday',
+  },
+  weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  absence: { vacation: 'Vacation', sick: 'Sick', other: 'Absent' },
+  absenceShort: { vacation: 'Vac', sick: 'Sick', other: 'Abs' },
+  shortage: {
+    hours: 'The shifts need {a:h} hours, but the contracts allow only {b:h}.',
+    day: '{a} people are needed, but only {b} are available.',
+    sunday: 'This Sunday and the next need {a} people together, but only {b} can work on one of them.',
+  },
+  files: {
+    noDates: 'No row with dates found. The first row needs one date per column, such as 01.02.2027 or 01.02.',
+    dateTwice: 'A date appears twice in the first row.',
+    tooLong: 'The dates cover more than 26 weeks.',
+    noRows: 'No rows with names found under the dates.',
+    personTwice: 'appears twice, second row skipped',
+  },
+  page: { person: 'Name', hours: 'Hours', contract: 'Contract', open: 'Open', problems: 'Problems', none: 'None found', legend: 'Shifts', break: 'break', now: 'now', wantsOff: 'asked for the day off' },
+};

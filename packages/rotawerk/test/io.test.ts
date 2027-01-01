@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+import { checkRoster, demoRoster, emptyRoster, exportCsv, exportHtml, exportIcs, importGrid, locales, parseRoster, solve, validateRoster } from '../src/index.js';
+import { roster } from './helpers.js';
+
+describe('roster files', () => {
+  it('reads what it writes', () => expect(parseRoster(JSON.stringify(demoRoster()))).toEqual(demoRoster()));
+  it('explains what is wrong', () => {
+    const r = demoRoster() as unknown as Record<string, unknown>;
+    expect(validateRoster({ ...r, start: '2027-02-02' })).toEqual(['start must be a Monday.']);
+    expect(validateRoster({ ...r, assignments: [{ person: 'nobody', date: '2027-02-30', shift: 'early' }] })).toHaveLength(2);
+    expect(validateRoster({ ...r, assignments: [1, 2].map(() => ({ person: 'anna', date: '2027-02-01', shift: 'early' })) })).toHaveLength(1);
+    const ids = { ...r, people: [{ id: '1', name: 'A', percent: 100, weeklyMax: 50 }], absences: [], wishes: [], assignments: [{ person: 1, date: '2027-02-01', shift: 'early', locked: 'false' }] };
+    expect(validateRoster(ids)).toHaveLength(2);
+    expect(validateRoster({ ...r, holidays: ['0027-01-01', '20277-01-01'] })).toHaveLength(2);
+    expect(() => parseRoster('{')).toThrow('not valid JSON');
+    expect(validateRoster({ ...r, shifts: [{ id: 'x', code: 'X', name: 'X', start: '8', end: '12:00', breakMinutes: 0, need: [1], color: 'red;' }], people: [], wishes: [], absences: [] })).toHaveLength(3);
+  });
+});
+
+describe('tables', () => {
+  it('reads dates, codes, times and absences', () => {
+    const x = importGrid(emptyRoster('T', '2027-02-01'), 'Name;Mo 01.02.;Di 02.02.;Mi 03.02.;Do 04.02.\nAnna;7-16/45;14:00-23:00/45;Ferien;Ferien\n"Beat; B.";frei;07:00 - 16:00/45;???;\n');
+    expect(x).toMatchObject({ people: 2, shifts: 2, assignments: 3, unknown: ['Beat; B., 2027-02-03: ???'] });
+    expect(x.roster.absences).toEqual([{ person: 'anna', from: '2027-02-03', to: '2027-02-04', kind: 'vacation' }]);
+    expect(validateRoster(x.roster)).toEqual([]);
+  });
+  it('finds the legal problem in a pasted table', () => {
+    const x = importGrid(emptyRoster('T', '2027-02-01'), 'Name\t01.02.2027\t02.02.2027\nAnna\t14:00-23:00/60\t06:00-14:00/30');
+    expect(checkRoster(x.roster).findings.filter((f) => f.level === 'error').map((f) => f.rule)).toEqual(['rest']);
+  });
+  it('keeps similar times apart, also after an export', () => {
+    const x = importGrid(emptyRoster('T', '2027-02-01'), 'Dienstplan Februar\nName;01.02.;02.02.\nA;7:30-16:00;7-16\nB;07:00-17:00/60;07:00-17:00\nC;constructor;');
+    const times = (r: typeof x.roster) => r.assignments.map((a) => { const s = r.shifts.find((y) => y.id === a.shift)!; return `${s.start}-${s.end}/${s.breakMinutes}`; });
+    expect(times(x.roster)).toEqual(['07:30-16:00/0', '07:00-16:00/0', '07:00-17:00/60', '07:00-17:00/0']);
+    expect(x.unknown).toEqual(['C, 2027-02-01: constructor']);
+    expect(times(importGrid(x.roster, exportCsv(x.roster)).roster)).toEqual(times(x.roster));
+  });
+  it('picks the right year around New Year', () => {
+    const x = importGrid(emptyRoster('T', '2026-12-28'), 'Name;31.12.;1.1.\nA;8-12;8-12');
+    expect(x.roster.assignments.map((a) => a.date)).toEqual(['2026-12-31', '2027-01-01']);
+  });
+  it('refuses a table without dates', () => expect(() => importGrid(emptyRoster('T', '2027-02-01'), 'a;b\nc;d')).toThrow('No row with dates'));
+  it('reads its own export', () => {
+    const r = demoRoster();
+    r.assignments = solve(r, { steps: 3000 }).assignments;
+    const back = importGrid({ ...r, assignments: [] }, exportCsv(r)).roster;
+    const sort = (a: typeof r.assignments) => a.map((x) => `${x.person} ${x.date} ${x.shift}`).sort();
+    expect(sort(back.assignments)).toEqual(sort(r.assignments));
+    expect(back.absences).toEqual(r.absences);
+  });
+});
+
+describe('exports', () => {
+  it('writes night shifts into the next day', () => {
+    const ics = exportIcs(roster('N'), 'p', new Date('2027-01-01T00:00:00Z'));
+    expect(ics).toContain('DTSTART:20270201T230000\r\nDTEND:20270202T070000');
+    expect(Math.max(...ics.split('\r\n').map((l) => Buffer.byteLength(l)))).toBeLessThanOrEqual(75);
+  });
+  it('folds long lines by bytes', () => {
+    const r = roster('D');
+    r.name = '漢'.repeat(60) + '\r';
+    for (const l of exportIcs(r, 'p').split('\r\n')) { expect(Buffer.byteLength(l)).toBeLessThanOrEqual(75); expect(l).not.toContain('\r'); }
+  });
+  it('escapes names in pages and tables', () => {
+    const r = roster('D', { name: '<img src=x>' });
+    expect(exportHtml(r)).not.toContain('<img');
+    r.people[0]!.name = '=1+1';
+    expect(exportCsv(r)).toContain("'=1+1");
+  });
+});
+
+it('has the same placeholders in every language', () => {
+  const marks = (t: string) => (t.match(/\{[^}]+\}/g) ?? []).sort();
+  for (const m of Object.values(locales)) for (const [k, t] of Object.entries(m.rules)) expect([k, marks(t)]).toEqual([k, marks(locales.en!.rules[k as keyof typeof m.rules])]);
+});
