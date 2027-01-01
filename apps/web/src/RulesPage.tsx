@@ -30,10 +30,9 @@ export function RulesPage({ roster }: { roster: Roster }) {
           <p className="muted">{t.businessHint}</p>
           <ul className="bullets">{(Object.keys(t.specials) as (keyof typeof t.specials)[]).filter((k) => special[k]).map((k) => <li key={k}>{put(t.specials[k], { n: special.freeSundays })}</li>)}</ul>
           <p className="muted">{special.article}</p>
-        </> : <>
-          {check('nightPermit', t.nightPermit, t.nightHint)}
-          {check('sundayPermit', t.sundayPermit, t.nightHint)}
-        </>}
+        </> : null}
+        {!special.freeNights && check('nightPermit', t.nightPermit, t.nightHint)}
+        {!special.freeSundayWork && check('sundayPermit', t.sundayPermit, t.nightHint)}
         {check('everySecondSunday', t.everySecond, t.everySecondHint)}
         {check('twoRestDays', t.twoRest)}
         <div className="fields">

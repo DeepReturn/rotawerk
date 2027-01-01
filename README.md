@@ -52,6 +52,9 @@ Some types of business have their own rules in ordinance 2. Choose yours under *
 | Hospitals and clinics | No permit needed. Days that span 17 hours, 7 days in a row with 83 free hours after them, 9 hours of rest if the average is 12, nights within 12 hours, 12 free Sundays per year | ArGV 2 Art. 15 |
 | Care homes, children's homes | The same, without the 17-hour days | ArGV 2 Art. 16 |
 | Spitex | No permit needed | ArGV 2 Art. 17 |
+| Bakeries | No permit needed. 12 free Sundays per year, a movable Sunday, replacement days for holidays within the year. The shop needs a permit for nights | ArGV 2 Art. 27 |
+| Kiosks, petrol station shops on motorways | No permit needed for Sundays, on motorways also for nights. 26 or 12 free Sundays per year | ArGV 2 Art. 26 |
+| Flower shops | No permit needed for Sundays | ArGV 2 Art. 29 |
 | Restaurants and hotels | No permit needed. 7 days in a row, 4 free Sundays per year, a Sunday that starts up to 3 hours earlier or later, replacement days for holidays within the year, a half-day of 6 hours | ArGV 2 Art. 23 |
 
 Public holidays can be added by canton. Four cantons are marked because their list is not fully confirmed.
@@ -60,7 +63,7 @@ ArG is the [Labour Act](https://www.fedlex.admin.ch/eli/cc/1966/57_57_57/de), Ar
 
 ## What it doesn't check
 
-- **Other exempt businesses in ordinance 2**, such as bakeries, kiosks, petrol stations and theatres. Their special rules allow some things that Rotawerk reports.
+- **Other exempt businesses in ordinance 2**, such as theatres, cinemas, museums and kiosks for travellers. Their special rules allow some things that Rotawerk reports.
 - The five-day week on average over the year, which some of the special rules ask for.
 - Pregnancy and breastfeeding, on-call duty, overtime per year, night work supplements and medical checks.
 - Whether you really have a permit. You tell Rotawerk in the settings.
@@ -97,7 +100,7 @@ The package has no dependencies and runs in Node.js and in browsers.
 
 ## Help build it
 
-The most useful help right now comes from people who write rosters: a roster it judges wrongly, or a rule your business needs. The next steps are bakeries, kiosks and theatres from ArGV 2. [CONTRIBUTING.md](CONTRIBUTING.md) shows how to add a rule or a language.
+The most useful help right now comes from people who write rosters: a roster it judges wrongly, or a rule your business needs. The next steps are theatres, cinemas and museums from ArGV 2. [CONTRIBUTING.md](CONTRIBUTING.md) shows how to add a rule or a language.
 
 ## License
 

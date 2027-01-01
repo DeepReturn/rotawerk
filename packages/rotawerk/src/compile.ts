@@ -114,5 +114,5 @@ export const compile = (r: Roster): Compiled => {
     const weekdaysOff = Uint8Array.from({ length: 7 }, (_, w) => (person.weekdaysOff?.includes(w) ? 1 : 0));
     return { person, targetMinutes, absent, mayWork, weekdaysOff, age: (d) => (person.birthDate ? ageOn(person.birthDate, base + d) : 99) };
   });
-  return { roster: r, base, days, first, last, knownFrom, knownTo, special, nightPermit: r.settings.nightPermit || special.noPermit, sundayPermit: r.settings.sundayPermit || special.noPermit, sundayFrom, shifts, shiftIndex, people, personIndex, holy, need, lines, locked };
+  return { roster: r, base, days, first, last, knownFrom, knownTo, special, nightPermit: r.settings.nightPermit || special.freeNights, sundayPermit: r.settings.sundayPermit || special.freeSundayWork, sundayFrom, shifts, shiftIndex, people, personIndex, holy, need, lines, locked };
 };

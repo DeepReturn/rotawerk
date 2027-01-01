@@ -14,6 +14,14 @@ describe('permits, ArGV 2 Art. 4', () => {
     expect(rules(r)).not.toContain('night-permit');
     expect(rules(r)).not.toContain('sunday-permit');
   });
+  it('shops need one for nights, but not for Sundays', () => {
+    for (const b of ['bakeryShop', 'kiosk', 'flowers'] as const) {
+      const found = rules(at(b, '....N.D'));
+      expect(found, b).toContain('night-permit');
+      expect(found, b).not.toContain('sunday-permit');
+    }
+    for (const b of ['bakery', 'motorwayShop'] as const) expect(rules(at(b, '....N.D')), b).not.toContain('night-permit');
+  });
   it('other businesses do', () => expect(rules(at('other', '....N.D'))).toEqual(expect.arrayContaining(['night-permit', 'sunday-permit'])));
   it('lets the planner and the list of substitutes use those shifts', () => {
     const r = withShift(at('spitex', '.......'), { ...shift('N', '22:00', '07:00'), need: [1, 0, 0, 0, 0, 0, 0] });
@@ -113,6 +121,14 @@ describe('free Sundays, ArGV 2 Art. 12', () => {
     expect(find({ ...r, assignments: sundays(41) }, 'sundays-year')).toMatchObject([{ a: 11, b: 12, level: 'warn' }]);
     expect(find({ ...r, assignments: sundays(41), settings: { ...r.settings, business: 'hospitality' } }, 'sundays-year')).toHaveLength(0);
   });
+  it('has different numbers for kiosks and flower shops', () => {
+    const r = at('kiosk', '.......');
+    const sundays = (n: number) => Array.from({ length: n }, (_, i) => ({ person: 'p', date: new Date(Date.UTC(2027, 0, 3 + 7 * i)).toISOString().slice(0, 10), shift: 'D' }));
+    expect(find({ ...r, assignments: sundays(26) }, 'sundays-year')).toHaveLength(0);
+    expect(find({ ...r, assignments: sundays(27) }, 'sundays-year')).toMatchObject([{ a: 25, b: 26 }]);
+    expect(rules(at('flowers', '..DDDDD ..DDDDD .......'))).toContain('sunday-second');
+    expect(rules(at('bakery', '..DDDDD ..DDDDD .......'))).not.toContain('sunday-second');
+  });
   it('does not call every Sunday a shortage', () => {
     const r = withShift(at('hospitality', '....... .......'), { ...shift('D', '08:00', '17:00'), need: [0, 0, 0, 0, 0, 0, 1] });
     expect(shortages(r)).toEqual([]);
@@ -124,6 +140,8 @@ describe('restaurants, ArGV 2 Art. 11, 13 and 14', () => {
     const late = (sundayStart?: string, b: Business = 'hospitality') => rules(withShift(at(b, '.....S.', sundayStart ? { sundayStart } : {}), shift('S', '17:00', '01:00')));
     expect(late()).toContain('sunday-time-off');
     expect(late('01:00')).toEqual([]);
+    expect(late('01:00', 'bakery')).toEqual([]);
+    expect(late('01:00', 'bakeryShop')).toContain('sunday-time-off');
     expect(late('01:00', 'home')).toContain('sunday-time-off');
   });
   it('counts work after midnight on Monday when the Sunday starts later', () => {
