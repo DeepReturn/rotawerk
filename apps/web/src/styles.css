@@ -151,7 +151,7 @@ textarea { font: 13px/1.5 ui-monospace, monospace; width: 100%; min-height: 130p
 @media (max-width: 700px) {
   .top { gap: 8px; padding: 6px 12px; }
   .top nav { order: 3; flex-basis: 100%; }
-  .top nav button { min-height: 42px; }
+  .top nav button { min-height: 42px; flex: 1 0 auto; padding: 0 6px; }
   .top-end { margin-left: auto; }
   .two, .law { grid-template-columns: minmax(0, 1fr); }
   .law dd { margin-bottom: 8px; }

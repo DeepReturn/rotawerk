@@ -178,6 +178,8 @@ await Promise.all([
   test('works in German on a phone', async (page) => {
     await page.getByLabel('Language').selectOption('de');
     await page.getByRole('button', { name: 'Beispiel öffnen' }).click();
+    const lastTab = await page.locator('header nav button').last().evaluate((e) => e.getBoundingClientRect().right - window.innerWidth);
+    assert.ok(lastTab <= 0, `the last tab is cut off by ${lastTab}px`);
     for (const name of ['Dienstplan', 'Team', 'Dienste', 'Regeln', 'Dateien']) {
       await nav(page, name);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
