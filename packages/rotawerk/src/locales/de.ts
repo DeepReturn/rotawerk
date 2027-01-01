@@ -4,7 +4,7 @@ export const de: Messages = {
   rules: {
     'shift-break': 'Pause von {a} Minuten, dieser Dienst braucht aber {b}',
     'shift-span': 'Der Dienst dauert mit Pausen {a:h} Stunden, erlaubt sind {b:h}',
-    'night-length': 'Nachtdienst mit {a:h} Stunden Arbeit innerhalb von {b:h}. Erlaubt sind 9 Stunden innerhalb von 10',
+    'night-length': 'Nachtdienst mit {a:h} Stunden Arbeit innerhalb von {b:h}. Normal erlaubt sind 9 Stunden innerhalb von 10',
     'night-permit': 'Nachtarbeit braucht eine Bewilligung oder eine Ausnahme für Ihre Betriebsart',
     'sunday-permit': 'Arbeit an Sonn- und Feiertagen braucht eine Bewilligung oder eine Ausnahme für Ihre Betriebsart',
     rest: 'Nur {a:h} Stunden Ruhezeit vor diesem Dienst, selbst als Ausnahme braucht es mindestens 8',
@@ -12,7 +12,7 @@ export const de: Messages = {
     'rest-average': 'Ruhezeit von {a:h} Stunden, und der Schnitt über zwei Wochen beträgt nur {b:h} statt 11',
     'rest-short': 'Ruhezeit von {a:h} Stunden. Einmal pro Woche erlaubt, aber ohne Überzeit in diesem Dienst',
     'week-hours': '{a:h} Stunden in dieser Woche, das gesetzliche Maximum ist {b:h}',
-    'days-in-row': '{a} Arbeitstage am Stück, erlaubt sind 6',
+    'days-in-row': '{a} Arbeitstage am Stück, normal erlaubt sind 6',
     'sunday-rest': 'Rund um den freien Sonntag sind nur {a:h} statt 35 Stunden am Stück frei',
     'sunday-second': 'Zweiter Arbeitssonntag in Folge, innert zwei Wochen muss einer frei sein',
     'sunday-replacement': 'Kein Ersatzruhetag für diesen Sonn- oder Feiertag in der Woche davor oder danach',

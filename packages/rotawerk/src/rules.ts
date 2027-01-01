@@ -99,14 +99,16 @@ export const checkLine = (c: Compiled, personIndex: number, line: Int16Array, ou
     if (!p.person.youthException && (s.end > latest || s.start < 360)) emit('youth-evening', 'error', d, 360, latest);
   }
 
-  /** Average daily rest before the shifts of some days. Whole free days are not counted as daily rest. */
+  /** Average daily rest before the shifts of some days. Days that are free from 0 to 24 h are not counted as daily rest. */
   const averageRest = (from: number, to: number): number => {
     let sum = 0;
     let n = 0;
     for (let j = 1; j < worked.length; j++) {
       const d = worked[j]!;
       if (d < from || d >= to) continue;
-      sum += startOf(d) - endOf(worked[j - 1]!) - 1440 * (d - worked[j - 1]! - 1);
+      const end = endOf(worked[j - 1]!);
+      const start = startOf(d);
+      sum += start - end - 1440 * Math.max(0, Math.floor(start / 1440) - Math.ceil(end / 1440));
       n++;
     }
     return n ? sum / n : Infinity;
@@ -116,7 +118,10 @@ export const checkLine = (c: Compiled, personIndex: number, line: Int16Array, ou
   const adult = (d: number) => !minor || p.age(d) >= 18;
   const mondayOf = (d: number) => d - weekday(c.base + d);
   // Rest from 9 hours is enough in some businesses if the average over two weeks is 12.
-  const balanced = (gap: number, d: number) => special.shortRest && gap >= SHORT_REST && twoWeekRest(mondayOf(d)) >= LONG_REST;
+  // Next to a day of more than 14 hours, 8 are enough if the average of the week is 12.
+  const longDay = (d: number) => special.longSpan && !shifts[line[d]!]!.night && shifts[line[d]!]!.span > 840;
+  const balanced = (gap: number, a: number, b: number) => (special.shortRest && gap >= SHORT_REST && twoWeekRest(mondayOf(b)) >= LONG_REST)
+    || (gap >= REST_MIN && (longDay(a) || longDay(b)) && averageRest(mondayOf(b), mondayOf(b) + 7) >= LONG_REST);
 
   // Daily rest
   for (let i = 1; i < worked.length; i++) {
@@ -131,17 +136,17 @@ export const checkLine = (c: Compiled, personIndex: number, line: Int16Array, ou
       continue;
     }
     if (special.longNight && isLongNight(shifts[line[a]!]!) && gap < LONG_REST) { emit('night-long-rest', 'error', on, gap, undefined, a, b, b); continue; }
-    if (gap >= REST || balanced(gap, b)) continue;
+    if (gap >= REST || balanced(gap, a, b)) continue;
     if (gap < REST_MIN) { emit('rest', 'error', on, gap, undefined, a, b, b); continue; }
     const monday = mondayOf(b);
     let earlier = false;
     for (let j = i - 1; j > 0 && worked[j]! >= monday; j--) {
       const g = startOf(worked[j]!) - endOf(worked[j - 1]!);
-      if (g < REST && !balanced(g, worked[j]!)) { earlier = true; break; }
+      if (g < REST && !balanced(g, worked[j - 1]!, worked[j]!)) { earlier = true; break; }
     }
-    if (earlier) { emit('rest-twice', 'error', on, gap, undefined, monday - 1, b, b); continue; }
+    if (earlier) { emit('rest-twice', 'error', on, gap, undefined, monday - 1, special.shortRest ? monday + 13 : b, b); continue; }
     const best = twoWeekRest(monday);
-    if (best < REST) emit('rest-average', 'error', on, gap, Math.floor(best), monday - 8, b, b);
+    if (best < REST) emit('rest-average', 'error', on, gap, Math.floor(best), monday - 8, monday + 13, b);
     else emit('rest-short', 'warn', on, gap, undefined, a, b, b);
   }
 
@@ -169,8 +174,10 @@ export const checkLine = (c: Compiled, personIndex: number, line: Int16Array, ou
     return minutes;
   };
   for (let monday = 0; monday < days; monday += 7) {
-    // The week after the period still gets the hours of a last night shift.
-    if (monday + 7 <= first || monday > last) continue;
+    // Seven days in a row touch one or two weeks. Their hours count on average, and the 83 free hours include the half-day.
+    const inRun = sevenDays.some(([from, to]) => from < monday + 7 && to >= monday);
+    // The week after the period still gets the hours of a last night shift, and the week before can depend on this one.
+    if (monday + (inRun ? 14 : 7) <= first || monday > last) continue;
     const spill = monday > 0 && line[monday - 1] !== OFF && endOf(monday - 1) > monday * 1440;
     const minutes = minutesIn(monday);
     let count = 0;
@@ -178,17 +185,15 @@ export const checkLine = (c: Compiled, personIndex: number, line: Int16Array, ou
     for (let d = monday; d < monday + 7; d++) {
       if (line[d] === OFF) continue;
       count++;
-      if (special.longSpan && shifts[line[d]!]!.span > 840) long = true;
+      if (longDay(d)) long = true;
     }
     if (long) {
       const rest = averageRest(monday, monday + 7);
-      if (rest < LONG_REST) emit('span-average', 'error', monday, Math.floor(rest), undefined, monday - 1, monday + 6);
+      if (rest < LONG_REST) emit('span-average', 'error', monday, Math.floor(rest), undefined, monday - 7, monday + 6);
     }
-    // Seven days in a row touch one or two weeks. Their hours count on average, and the 83 free hours include the half-day.
-    const inRun = sevenDays.some(([from, to]) => from < monday + 7 && to >= monday);
     const limit = p.person.weeklyMax * 60;
     const evened = inRun && minutes + Math.min(monday >= 7 ? minutesIn(monday - 7) : Infinity, monday + 14 <= days ? minutesIn(monday + 7) : Infinity) <= 2 * limit;
-    if (minutes > limit && !evened) emit('week-hours', 'error', monday, minutes, limit, spill ? monday - 1 : monday, monday + 6);
+    if (minutes > limit && !evened) emit('week-hours', 'error', monday, minutes, limit, inRun ? monday - 8 : spill ? monday - 1 : monday, inRun ? monday + 13 : monday + 6);
     if (c.roster.settings.twoRestDays && count > 5) emit('two-rest-days', 'warn', monday, count);
     if (count > 5 && !inRun) {
       let free = false;
@@ -238,7 +243,7 @@ export const checkLine = (c: Compiled, personIndex: number, line: Int16Array, ou
     }
     return free < to * 1440 && endOf(worked[worked.length - 1]!) <= free ? Infinity : best;
   };
-  const used = new Set<number>();
+  const toReplace: number[] = [];
   let lastSunday = -99;
   for (let d = 0; d < days; d++) {
     if (!holy[d] || d < knownFrom || d >= knownTo) continue;
@@ -251,14 +256,22 @@ export const checkLine = (c: Compiled, personIndex: number, line: Int16Array, ou
     }
     if (minor && p.age(d) < 18 && !p.person.youthException) emit('youth-sunday', 'error', d, undefined, undefined, d - 1, d);
     if (isSunday) {
-      if (c.roster.settings.everySecondSunday && lastSunday === d - 7) emit('sunday-second', 'error', d, undefined, undefined, d - 8, d);
+      // The special rules for free Sundays are for adults.
+      const everySecond = c.roster.settings.everySecondSunday || (special.freeSundays !== undefined && !adult(d));
+      if (everySecond && lastSunday === d - 7) emit('sunday-second', 'error', d, undefined, undefined, d - 8, d);
       lastSunday = d;
       if (special.weeklyRest && adult(d) && !c.roster.settings.everySecondSunday) {
         const rest = longestRest(mondayOf(d), mondayOf(d) + 14);
-        if (rest < LONG_WEEKLY_REST) emit('sunday-weekly-rest', 'error', d, rest, undefined, d - 7, d + 7);
+        if (rest < LONG_WEEKLY_REST) emit('sunday-weekly-rest', 'error', d, rest, undefined, d - 7, d + 9);
       }
     }
     if (minutes <= 300) { emit('sunday-time-off', 'info', d, minutes, undefined, d - 1, d); continue; }
+    toReplace.push(d);
+  }
+  // Holidays that have time until the end of the year come last, so that they don't take the day a Sunday needs.
+  const later = (d: number) => special.holidaysPerYear && adult(d) && weekday(c.base + d) !== 6;
+  const used = new Set<number>();
+  for (const d of [...toReplace.filter((x) => !later(x)), ...toReplace.filter(later)]) {
     let found = false;
     for (let e = Math.max(d - 7, knownFrom); e <= Math.min(d + 7, knownTo - 1) && !found; e++) {
       if (holy[e] || used.has(e) || restAround(e * 1440 + 360, e * 1440 + 1200) < WEEKLY_REST) continue;
@@ -266,7 +279,7 @@ export const checkLine = (c: Compiled, personIndex: number, line: Int16Array, ou
       found = true;
     }
     if (found) continue;
-    if (special.holidaysPerYear && !isSunday) { emit('holiday-replacement-year', 'info', d, undefined, undefined, d - 1, d); continue; }
+    if (later(d)) { emit('holiday-replacement-year', 'info', d, undefined, undefined, d - 1, d); continue; }
     if (d - 7 < knownFrom || d + 7 >= knownTo) emit('sunday-replacement-open', 'info', d, undefined, undefined, d - 6, d + 6);
     else emit('sunday-replacement', 'error', d, undefined, undefined, d - 6, d + 6);
   }

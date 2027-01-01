@@ -4,6 +4,8 @@
 
 - Special rules of ordinance 2 (ArGV 2) for hospitals, homes, Spitex, restaurants and hotels.
 - Public holidays by canton, except Valais.
+- Fix: a day on which a night shift ends no longer counts as a whole free day in the average of the daily rest.
+- Fix: a short rest that the next period no longer evens out is now shown in both periods.
 - New rosters use the same file format. Files from 0.1 open as before.
 
 ## 0.1.0

@@ -7,7 +7,7 @@ export const en: Messages = {
   rules: {
     'shift-break': 'Break of {a} minutes, but this shift needs {b}',
     'shift-span': 'The shift spans {a:h} hours with breaks, the limit is {b:h}',
-    'night-length': 'Night shift with {a:h} hours of work within {b:h}. Allowed are 9 hours within 10',
+    'night-length': 'Night shift with {a:h} hours of work within {b:h}. Normally 9 hours within 10 are allowed',
     'night-permit': 'Night work needs a permit or an exception for your type of business',
     'sunday-permit': 'Work on Sundays and public holidays needs a permit or an exception for your type of business',
     rest: 'Only {a:h} hours of rest before this shift, at least 8 are needed even as an exception',
@@ -15,7 +15,7 @@ export const en: Messages = {
     'rest-average': 'Rest of {a:h} hours, and the average over two weeks is only {b:h} instead of 11',
     'rest-short': 'Rest of {a:h} hours. Allowed once a week, but no overtime in this shift',
     'week-hours': '{a:h} hours in this week, the legal maximum is {b:h}',
-    'days-in-row': '{a} working days in a row, 6 are allowed',
+    'days-in-row': '{a} working days in a row, normally 6 are allowed',
     'sunday-rest': 'The free Sunday comes with only {a:h} hours of rest in one piece instead of 35',
     'sunday-second': 'Second working Sunday in a row, one in two weeks must be free',
     'sunday-replacement': 'No replacement rest day for this Sunday or holiday in the week before or after',

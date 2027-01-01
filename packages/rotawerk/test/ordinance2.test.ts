@@ -138,6 +138,46 @@ describe('restaurants, ArGV 2 Art. 11, 13 and 14', () => {
   });
 });
 
+describe('problems across the border of the period', () => {
+  /** The same entries, with the period moved by some weeks. */
+  const moved = (r: Roster, from: number, weeks: number): Roster => ({ ...r, start: new Date(Date.UTC(2027, 1, 1 + 7 * from)).toISOString().slice(0, 10), weeks });
+  it('shows hours that the next week no longer evens out', () => {
+    const r = withShift(at('home', 'SSSSS.. SSSSSSS ...SSSS', {}, { weeklyMax: 45 }), shift('S', '08:00', '18:00', 60));
+    for (const x of [moved(r, 0, 2), moved(r, 2, 1)]) expect(find(x, 'week-hours')).toHaveLength(1);
+  });
+  it('shows a Sunday whose long rest is gone', () => {
+    const r = at('home', 'DDD.DDD DD.DDD. DD.....');
+    for (const x of [moved(r, 0, 2), moved(r, 2, 1)]) expect(find(x, 'sunday-weekly-rest')).toHaveLength(1);
+  });
+  it('shows a short rest that the next week no longer evens out', () => {
+    const r = { ...at('home', '....... ME..... PPP....'), shifts: [shift('M', '13:00', '21:30', 30), shift('E', '06:30', '14:00', 30), shift('P', '06:30', '21:30', 360)] };
+    for (const x of [moved(r, 1, 1), moved(r, 2, 1)]) expect(find(x, 'rest-average').length).toBeGreaterThan(0);
+  });
+});
+
+describe('cases from a review', () => {
+  it('gives a free day to the Sunday before the holiday', () => {
+    const r = { ...at('hospitality', 'EEA.E.A .EEE.ED AAA.EAA'), holidays: ['2027-02-10'] };
+    const x = { ...r, shifts: [shift('E', '07:00', '16:00'), shift('A', '14:00', '23:00'), shift('D', '08:00', '17:00')] };
+    expect(rules(x)).not.toContain('sunday-replacement');
+    expect(rules(x)).toContain('holiday-replacement-year');
+  });
+  it('keeps the normal Sundays and holidays for people under 18', () => {
+    const young = { birthDate: '2010-01-01', youthException: true };
+    expect(find(at('home', '..DDDDD ..DDDDD ..DDDDD', {}, young), 'sunday-second')).toHaveLength(2);
+    expect(rules({ ...at('hospitality', 'DDDDDD. DDDDDD. DDDDDD.', {}, young), holidays: ['2027-02-10'] })).toContain('sunday-replacement');
+  });
+  it('does not take a day for free on which a night shift ends', () => {
+    const r = { ...at('hospital', 'N.L.D..'), shifts: [shift('N', '22:00', '07:00'), shift('L', '08:00', '23:00', 420), shift('D', '08:00', '17:00')] };
+    expect(rules(r)).not.toContain('span-average');
+  });
+  it('allows 8 hours of rest next to a long day, as often as the average of 12 permits', () => {
+    const r = { ...at('hospital', 'LELE...'), shifts: [shift('L', '06:00', '22:00', 480), shift('E', '06:00', '10:00', 0)] };
+    expect(checkRoster(r).errors).toBe(0);
+    expect(rules({ ...r, settings: { ...r.settings, business: 'home' } })).toContain('rest-twice');
+  });
+});
+
 describe('the settings in a file', () => {
   const file = (settings: object) => () => parseRoster(JSON.stringify({ ...roster('D'), settings: { ...roster('D').settings, ...settings } }));
   it('may be missing', () => expect(file({})).not.toThrow());

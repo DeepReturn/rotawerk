@@ -6,7 +6,7 @@
 
 Rotawerk is an open source alternative to roster programs such as Planik, for care homes, daycare centres, restaurants and shops in Switzerland. It runs in the browser without an account or a server, and staff data never leaves the computer.
 
-- **Checks the Labour Act.** Rest times, weekly hours, breaks, night shifts, Sundays, replacement rest days the stricter rules for people under 18, and the special rules for hospitals, care homes and restaurants. Every finding names its article.
+- **Checks the Labour Act.** Rest times, weekly hours, breaks, night shifts, Sundays, replacement rest days, the stricter rules for people under 18, and the special rules for hospitals, care homes and restaurants. Every finding names its article.
 - **Checks the roster you already have.** Copy it from Excel, paste it, and see what is wrong.
 - **Plans the whole period.** It fills the open shifts without breaking a rule, stays within contract hours and shares nights and Sundays fairly. What can't be filled stays open.
 - **Finds cover for sick calls.** Everyone is listed, best choice first, with the reason if somebody can't take the shift.

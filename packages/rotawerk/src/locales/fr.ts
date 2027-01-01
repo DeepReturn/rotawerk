@@ -4,7 +4,7 @@ export const fr: Messages = {
   rules: {
     'shift-break': 'Pause de {a} minutes, mais ce service en demande {b}',
     'shift-span': 'Le service dure {a:h} heures avec les pauses, la limite est de {b:h}',
-    'night-length': 'Service de nuit avec {a:h} heures de travail sur {b:h}. La limite est de 9 heures sur 10',
+    'night-length': 'Service de nuit avec {a:h} heures de travail sur {b:h}. La limite normale est de 9 heures sur 10',
     'night-permit': 'Le travail de nuit demande une autorisation ou une exception pour votre type d’entreprise',
     'sunday-permit': 'Le travail du dimanche et des jours fériés demande une autorisation ou une exception pour votre type d’entreprise',
     rest: 'Seulement {a:h} heures de repos quotidien avant ce service, il en faut au moins 8, même à titre d’exception',
@@ -12,7 +12,7 @@ export const fr: Messages = {
     'rest-average': 'Repos quotidien de {a:h} heures, et la moyenne sur deux semaines n’est que de {b:h} au lieu de 11',
     'rest-short': 'Repos quotidien de {a:h} heures. Permis une fois par semaine, mais sans travail supplémentaire pendant ce service',
     'week-hours': '{a:h} heures cette semaine, le maximum légal est de {b:h}',
-    'days-in-row': '{a} jours de travail d’affilée, la limite est de 6',
+    'days-in-row': '{a} jours de travail d’affilée, la limite normale est de 6',
     'sunday-rest': 'Le repos hebdomadaire autour du dimanche libre n’est que de {a:h} heures d’affilée au lieu de 35',
     'sunday-second': 'Deuxième dimanche travaillé de suite, un dimanche sur deux doit être libre',
     'sunday-replacement': 'Pas de jour de repos compensatoire pour ce dimanche ou jour férié, ni la semaine d’avant ni celle d’après',

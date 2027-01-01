@@ -28,7 +28,7 @@ export function RulesPage({ roster }: { roster: Roster }) {
         <label>{t.businessType}<select value={kind} onChange={(e) => { const business = e.target.value as Business; set({ business, everySecondSunday: !businesses[business].freeSundays }); }}>{(Object.keys(businesses) as Business[]).map((b) => <option key={b} value={b}>{t.kinds[b]}</option>)}</select></label>
         {special.article ? <>
           <p className="muted">{t.businessHint}</p>
-          <ul>{(Object.keys(t.specials) as (keyof typeof t.specials)[]).filter((k) => special[k]).map((k) => <li key={k}>{put(t.specials[k], { n: special.freeSundays })}</li>)}</ul>
+          <ul className="bullets">{(Object.keys(t.specials) as (keyof typeof t.specials)[]).filter((k) => special[k]).map((k) => <li key={k}>{put(t.specials[k], { n: special.freeSundays })}</li>)}</ul>
           <p className="muted">{special.article}</p>
         </> : <>
           {check('nightPermit', t.nightPermit, t.nightHint)}
@@ -40,10 +40,10 @@ export function RulesPage({ roster }: { roster: Roster }) {
           {number('fullTimeHours', t.fullTime, 1, 50)}
           {number('maxOverHours', `${t.maxOver} (h)`, 0, 500)}
           <label>{t.dayStart}<Field type="time" min="05:00" max="07:00" value={s.dayStart} onValue={(v) => set({ dayStart: v }, 'dayStart')} /></label>
-          {special.movableSunday && <label>{t.sundayStart}<select value={s.sundayStart ?? '23:00'} onChange={(e) => set({ sundayStart: e.target.value })}>{['20:00', '21:00', '22:00', '23:00', '00:00', '01:00', '02:00'].map((x) => <option key={x}>{x}</option>)}</select></label>}
+          {special.movableSunday && <label>{t.sundayStart}<select value={s.sundayStart ?? '23:00'} onChange={(e) => set({ sundayStart: e.target.value })}>{[...new Set(['20:00', '21:00', '22:00', '23:00', '00:00', '01:00', '02:00', s.sundayStart ?? '23:00'])].map((x) => <option key={x}>{x}</option>)}</select></label>}
         </div>
-        {special.movableSunday && <p className="muted">{t.sundayStartHint}</p>}
         <p className="muted">{t.dayStartHint}</p>
+        {special.movableSunday && <p className="muted">{t.sundayStartHint}</p>}
       </section>
       <section className="box">
         <h2>{t.holidays}</h2>

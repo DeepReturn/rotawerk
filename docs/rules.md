@@ -20,15 +20,15 @@ The law leaves room in some places. This page says what Rotawerk does there, so 
 
 ## Special rules of ordinance 2
 
-They apply when the type of business is set to hospital (Art. 15), home (Art. 16), Spitex (Art. 17) or restaurant and hotel (Art. 23). Art. 16 covers only staff who look after the residents, and Art. 17 only staff who give care. Give the kitchen or the office a roster of its own. People under 18 keep the normal rules for rest, runs of days and half-days.
+They apply when the type of business is set to hospital (Art. 15), home (Art. 16), Spitex (Art. 17) or restaurant and hotel (Art. 23). Art. 16 covers only staff who look after the residents, and Art. 17 only staff who give care. Give the kitchen or the office a roster of its own. People under 18 keep the normal rules for rest, runs of days, Sundays, holidays and half-days.
 
-- **Seven days in a row (Art. 7 par. 2)** are fine if none has more than 9 hours of work and 83 hours are free right after the last shift. The weekly maximum may then be met on average with the week before or after. Those 83 hours include the half-day, so none is asked for in the weeks of that run. Runs of up to 11 days (par. 1) are only for theatres and similar businesses.
+- **Seven days in a row (Art. 7 par. 2)** are fine if none has more than 9 hours of work and 83 hours are free right after the last shift. The weekly maximum may then be met on average with the week before or after. A light week can even out both of its neighbours. Those 83 hours include the half-day, so none is asked for in the weeks of that run. Runs of up to 11 days (par. 1) are only for theatres and similar businesses.
 - **Nine hours of rest (Art. 9)** are fine as often as needed if the average is at least 12 hours over the week and the one before, or the week and the one after. A rest covered by this doesn't use up the one rest of 8 hours per week that the Labour Act allows.
-- **Days over 14 hours (Art. 5)** may span up to 17 hours in hospitals. The rest before the shifts of that calendar week must then be 12 hours on average. Whole free days are left out, as everywhere.
+- **Days over 14 hours (Art. 5)** may span up to 17 hours in hospitals. The rest before the shifts of that calendar week must then be 12 hours on average. Days that are free from 0 to 24 h are left out, as everywhere. Before and after such a shift, 8 hours of rest are enough, more than once a week too.
 - **Nights over 9 hours of work or 10 hours of span (Art. 10 par. 2)** may span 12 hours in hospitals and homes. Rotawerk can't see whether there is a place to lie down or how much of the night is on-call presence, so this is a warning. It is an error if fewer than 12 hours of rest follow.
 - **Free Sundays (Art. 12).** When one free Sunday in two weeks is turned off, hospitals and homes need 47 free hours in one piece, which is 36 hours after 11 hours of daily rest. They must begin in the calendar week of the worked Sunday or in the next one. Rotawerk also warns if the file shows that 12 free Sundays per calendar year, or 4 in restaurants, can't be reached any more. It only knows the Sundays in the file, and the planner doesn't look at the whole year. Staff in restaurants who care for family members need 12 (Art. 23 par. 2). Rotawerk doesn't know who they are.
 - **Start of Sunday (Art. 11).** Restaurants and hotels can move it to between 20:00 and 02:00. Holidays move with it.
-- **Holidays (Art. 13).** If a restaurant gives no replacement day in the weeks around a holiday, this is a note and not an error, because there is time until the end of the calendar year.
+- **Holidays (Art. 13).** If a restaurant gives no replacement day in the weeks around a holiday, this is a note and not an error, because there is time until the end of the calendar year. Free days count for the Sundays first.
 - **Half-day (Art. 14).** In restaurants, 06:00 to 12:00 or 14:30 to 20:30 is enough. The hours that this saves must be given within six months. Homes may combine half-days over 8 weeks and restaurants with a strong season over 12. Rotawerk still gives the warning.
 
 ## Public holidays by canton
@@ -39,4 +39,5 @@ Only 1 August and up to eight days per canton count as Sundays (ArG Art. 20a). T
 - **Valais** is missing, because its list could not be read.
 - **Zug, Graubünden and Thurgau** were read in versions of the law from 2007 to 2011.
 - **Solothurn** also has the afternoon of 1 May. Half days can't be entered.
+- **Vaud** was read in an undated table of the city of Lausanne. The cantonal lists in the SECO overview are marked September 2015.
 - Le Landeron in Neuchâtel has more holidays than the rest of its canton.

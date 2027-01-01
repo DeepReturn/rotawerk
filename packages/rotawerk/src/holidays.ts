@@ -69,7 +69,7 @@ export const holidayAreas: HolidayArea[] = [
   area('BS', 'Basel-Stadt', [...mondays, 'labour'], 'https://media.bs.ch/original_file/b134a91a66c8ef2cc8d8d28ee1ac4eae508653b3/04-merkblatt-feiertage-bs-2025.pdf'),
   area('FR-1', 'Fribourg / Freiburg: catholique, katholisch', [...catholic, 'immaculate'], seco),
   area('FR-2', 'Fribourg / Freiburg: réformé, reformiert', [...mondays, 'berchtold'], seco),
-  area('GE', 'Genève', [...common, 'easterMonday', 'whitMonday', 'genevaFast', 'restoration'], 'https://ge.ch/grandconseil/grandconseil/data/texte/PL12587A.pdf', true),
+  area('GE', 'Genève', [...common, 'easterMonday', 'whitMonday', 'genevaFast', 'restoration'], 'https://silgeneve.ch/legis/data/rsg_j1_45.htm', true),
   area('GL', 'Glarus', [...common, 'easterMonday', 'naefels', 'allSaints', 'stephen'], 'https://www.gl.ch/public/upload/assets/63204/Feiertagsregelung_Kt%20Glarus_2026.pdf?fp=1'),
   area('GR', 'Graubünden', mondays, 'https://www.lexfind.ch/tolv/45099/de'),
   area('JU', 'Jura', [...common, 'easterMonday', 'labour', 'whitMonday', 'corpusChristi'], 'https://www.lexfind.ch/tol/8650/fr'),
