@@ -111,8 +111,8 @@ export const solve = (roster: Roster, options: SolveOptions = {}): SolveResult =
   const limit = roster.settings.maxOverHours * 60;
   const legal = Uint8Array.from(c.need, (_, k) => {
     const s = k % S;
-    let ok = roster.settings.sundayPermit || !touchesHoly(c, s, Math.floor(k / S));
-    checkShift(c.shifts[s]!, roster.settings.nightPermit, () => { ok = false; });
+    let ok = c.sundayPermit || !touchesHoly(c, s, Math.floor(k / S));
+    checkShift(c, c.shifts[s]!, (_rule, level) => { if (level === 'error') ok = false; });
     return ok ? 1 : 0;
   });
   const allowed = (p: number, d: number, s: number) =>

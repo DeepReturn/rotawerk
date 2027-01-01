@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+- Special rules of ordinance 2 (ArGV 2) for hospitals, homes, Spitex, restaurants and hotels.
+- Public holidays by canton.
+- Italian.
+- Fix: a day on which a night shift ends no longer counts as a whole free day in the average of the daily rest.
+- Fix: a short rest that the next period no longer evens out is now shown in both periods.
+- New rosters use the same file format. Files from 0.1 open as before.
+
 ## 0.1.0
 
 First version: rule checks from the Swiss Labour Act, automatic planning, cover for sick calls, import from spreadsheets, exports, command line and web app in German, French and English.

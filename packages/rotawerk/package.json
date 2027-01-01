@@ -1,6 +1,6 @@
 {
   "name": "rotawerk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Open source staff rosters for Switzerland: checks working and rest times against the Labour Act and plans shifts automatically. Library and command line tool.",
   "license": "MIT",
   "author": "Luca Kern",

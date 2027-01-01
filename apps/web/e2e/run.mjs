@@ -94,10 +94,22 @@ await Promise.all([
     await page.getByLabel('Name').fill('Zoë');
     await nav(page, 'Rules');
     await page.getByLabel('We may work at night').check();
+    await page.getByLabel('Type of business').selectOption('hospitality');
+    await page.getByLabel('Sunday starts at').selectOption('01:00');
+    assert.equal(await page.getByLabel('One free Sunday in every two weeks').isChecked(), false);
+    await page.getByLabel('Canton').selectOption('BE');
+    await page.getByText('Please check with the labour inspectorate').waitFor();
+    await page.getByRole('button', { name: /^Add holidays for/ }).click();
+    await page.getByRole('button', { name: /^Remove: \d{4}-08-01/ }).first().waitFor();
+    if (shots) await page.screenshot({ path: `${shots}/rules.png`, fullPage: true });
+    await nav(page, 'Shifts');
+    await page.getByRole('button', { name: 'Add shift' }).click();
+    assert.equal(await page.getByLabel(/, Sun$/).last().inputValue(), '1');
     await nav(page, 'Files');
     const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Rotawerk file' }).click()]);
     const saved = await readFile(await file.path(), 'utf8');
     assert.equal(JSON.parse(saved).people[0].name, 'Zoë');
+    assert.deepEqual([JSON.parse(saved).settings.business, JSON.parse(saved).settings.sundayStart], ['hospitality', '01:00']);
     await page.locator('input[type=file]').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"x"}') });
     await page.getByRole('alert').waitFor();
     await page.locator('input[type=file]').setInputFiles({ name: 'ok.json', mimeType: 'application/json', buffer: Buffer.from(saved) });
@@ -169,6 +181,8 @@ await Promise.all([
   test('works in German on a phone', async (page) => {
     await page.getByLabel('Language').selectOption('de');
     await page.getByRole('button', { name: 'Beispiel öffnen' }).click();
+    const lastTab = await page.locator('header nav button').last().evaluate((e) => e.getBoundingClientRect().right - window.innerWidth);
+    assert.ok(lastTab <= 0, `the last tab is cut off by ${lastTab}px`);
     for (const name of ['Dienstplan', 'Team', 'Dienste', 'Regeln', 'Dateien']) {
       await nav(page, name);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -191,6 +205,16 @@ await Promise.all([
       if (shots) await page.screenshot({ path: `${shots}/phone-fr-${name}.png` });
     }
   }, { viewport: { width: 390, height: 664 }, locale: 'fr-CH' }),
+  test('works in Italian on a phone', async (page) => {
+    assert.equal(await page.getByLabel('Lingua').inputValue(), 'it');
+    await page.getByRole('button', { name: 'Aprire l’esempio' }).click();
+    for (const name of ['Piano', 'Team', 'Turni', 'Regole', 'File']) {
+      await nav(page, name);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      assert.ok(overflow <= 0, `${name} is ${overflow}px too wide`);
+      if (shots) await page.screenshot({ path: `${shots}/phone-it-${name}.png` });
+    }
+  }, { viewport: { width: 390, height: 664 }, locale: 'it-CH' }),
   test('runs from the single file without a server', planDemo, { address: new URL('../dist/rotawerk.html', import.meta.url).href, offline: true }),
 ]);
 

@@ -6,14 +6,14 @@
 
 Rotawerk is an open source alternative to roster programs such as Planik, for care homes, daycare centres, restaurants and shops in Switzerland. It runs in the browser without an account or a server, and staff data never leaves the computer.
 
-- **Checks the Labour Act.** Rest times, weekly hours, breaks, night shifts, Sundays, replacement rest days and the stricter rules for people under 18. Every finding names its article.
+- **Checks the Labour Act.** Rest times, weekly hours, breaks, night shifts, Sundays, replacement rest days, the stricter rules for people under 18, and the special rules for hospitals, care homes and restaurants. Every finding names its article.
 - **Checks the roster you already have.** Copy it from Excel, paste it, and see what is wrong.
 - **Plans the whole period.** It fills the open shifts without breaking a rule, stays within contract hours and shares nights and Sundays fairly. What can't be filled stays open.
 - **Finds cover for sick calls.** Everyone is listed, best choice first, with the reason if somebody can't take the shift.
 - **Gives it back.** A page to print, a table for Excel, calendars (.ics) and an open JSON format.
-- **German, French and English.** Another language is one file per package.
+- **German, French, Italian and English.** Another language is one file per package.
 
-> **Status: 0.1, a first version.** No business has planned with it yet. It is a helper, not legal advice, and it doesn't know the special rules for some types of business. See [what it doesn't check](#what-it-doesnt-check).
+> **Status: 0.2, an early version.** No business has planned with it yet. It is a helper, not legal advice. See [what it doesn't check](#what-it-doesnt-check).
 
 ## Try it
 
@@ -45,11 +45,23 @@ Open the example and press **Plan roster**.
 | Under 18: 12 hours of rest, 9 hours of work within 12, no late evenings, nights or Sundays | ArG Art. 31, ArGV 5 Art. 16 |
 | Two rest days per week, if you turn it on | L-GAV Art. 16 |
 
+Some types of business have their own rules in ordinance 2. Choose yours under **Rules**:
+
+| Business | What changes | Source |
+| --- | --- | --- |
+| Hospitals and clinics | No permit needed. Days that span 17 hours, 7 days in a row with 83 free hours after them, 9 hours of rest if the average is 12, nights within 12 hours, 12 free Sundays per year | ArGV 2 Art. 15 |
+| Care homes, children's homes | The same, without the 17-hour days | ArGV 2 Art. 16 |
+| Spitex | No permit needed | ArGV 2 Art. 17 |
+| Restaurants and hotels | No permit needed. 7 days in a row, 4 free Sundays per year, a Sunday that starts up to 3 hours earlier or later, replacement days for holidays within the year, a half-day of 6 hours | ArGV 2 Art. 23 |
+
+Public holidays can be added by canton. Four cantons are marked because their list is not fully confirmed.
+
 ArG is the [Labour Act](https://www.fedlex.admin.ch/eli/cc/1966/57_57_57/de), ArGV are its ordinances ([1](https://www.fedlex.admin.ch/eli/cc/2000/243/de), [2](https://www.fedlex.admin.ch/eli/cc/2000/244/de), [5](https://www.fedlex.admin.ch/eli/cc/2007/692/de)), and the L-GAV is the collective agreement for hotels and restaurants. [docs/rules.md](docs/rules.md) says exactly how each rule is read where the law leaves room.
 
 ## What it doesn't check
 
-- **Special rules of ordinance 2 (ArGV 2)** for hospitals, care homes, restaurants and other exempt businesses. They allow some things that Rotawerk reports, such as longer runs of working days.
+- **Other exempt businesses in ordinance 2**, such as bakeries, kiosks, petrol stations and theatres. Their special rules allow some things that Rotawerk reports.
+- The five-day week on average over the year, which some of the special rules ask for.
 - Pregnancy and breastfeeding, on-call duty, overtime per year, night work supplements and medical checks.
 - Whether you really have a permit. You tell Rotawerk in the settings.
 - Collective agreements, apart from the one L-GAV rule above.
@@ -85,7 +97,7 @@ The package has no dependencies and runs in Node.js and in browsers.
 
 ## Help build it
 
-The most useful help right now comes from people who write rosters: a roster it judges wrongly, or a rule your business needs. Rules for ArGV 2 and holidays by canton are the next steps. [CONTRIBUTING.md](CONTRIBUTING.md) shows how to add a rule or a language.
+The most useful help right now comes from people who write rosters: a roster it judges wrongly, or a rule your business needs. The next steps are bakeries, kiosks and theatres from ArGV 2. [CONTRIBUTING.md](CONTRIBUTING.md) shows how to add a rule or a language.
 
 ## License
 
