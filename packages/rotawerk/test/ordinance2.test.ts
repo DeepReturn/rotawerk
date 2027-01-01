@@ -42,6 +42,11 @@ describe('seven days in a row, ArGV 2 Art. 7', () => {
     expect(rules(at('home', 'DDDDDDD D...D..'))).toContain('days-in-row');
     expect(rules(at('home', 'DDDDDDD .......', {}, { birthDate: '2010-01-01' }))).toContain('days-in-row');
   });
+  it('allows longer nights in the run where they have their own rule', () => {
+    const r = (b: Business) => withShift(at(b, 'SSSSSSS .......'), shift('S', '20:00', '08:00', 120));
+    expect(rules(r('home'))).not.toContain('days-in-row');
+    expect(rules(r('hospitality'))).toContain('days-in-row');
+  });
   it('still wants the weekly maximum on average over two weeks', () => {
     const nine = withShift(at('home', 'SSSSSSS ...SSS. .......'), shift('S', '08:00', '18:00', 60)); // 63 + 27 hours
     expect(rules(nine)).not.toContain('week-hours');

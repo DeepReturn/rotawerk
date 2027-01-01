@@ -51,8 +51,7 @@ const seco = 'https://www.seco.admin.ch/dam/fr/sd-web/x5LtHPJdNis5/Anhang-Feiert
 const area = (id: string, name: string, list: Day[], source: string, unconfirmed?: true): HolidayArea => ({ id, name, days: list, source, ...(unconfirmed && { unconfirmed }) });
 
 /**
- * Holidays that count as Sundays (ArG Art. 20a), read on 1 January 2027. Valais is missing because
- * its list could not be read. Solothurn also has the afternoon of 1 May, which is not in here.
+ * Holidays that count as Sundays (ArG Art. 20a), read on 1 January 2027. Solothurn also has the afternoon of 1 May, which is not in here.
  */
 export const holidayAreas: HolidayArea[] = [
   area('AG-1', 'Aargau: Aarau, Brugg, Kulm, Lenzburg, Zofingen, Bergdietikon', [...mondays, 'berchtold'], seco),
@@ -86,6 +85,8 @@ export const holidayAreas: HolidayArea[] = [
   area('TI', 'Ticino', ['newYear', 'epiphany', 'easterMonday', 'ascension', 'national', 'assumption', 'allSaints', 'christmas', 'stephen'], 'https://www.lexfind.ch/tolv/121172/it'),
   area('UR', 'Uri', [...catholic, 'immaculate'], 'https://ur.ch/_doc/404812'),
   area('VD', 'Vaud', [...common, 'berchtold', 'easterMonday', 'whitMonday', 'fastMonday'], 'https://www-vali.lausanne.ch/dam/jcr:da44e6c6-d83f-489d-9509-17be9f77cdcb/Tableau%20LTr%20sur%20les%20compensations%20pour%20le%20travail%20de%20nuit%20et%20du%20dimanche.pdf'),
+  // The law of Valais says that eight cantonal days count as Sundays, but not which. This contract names eight legal holidays.
+  area('VS', 'Valais / Wallis', ['newYear', 'joseph', 'ascension', 'corpusChristi', 'national', 'assumption', 'allSaints', 'immaculate', 'christmas'], 'https://lex.vs.ch/frontend/change_document_file_dictionaries/1130/download_pdf_file?locale=fr', true),
   area('ZG', 'Zug', [...catholic, 'immaculate'], 'https://bgs.zg.ch/frontend/versions/321/download_pdf_file'),
   area('ZH', 'Zürich', [...mondays, 'labour'], 'https://zh.ch/de/wirtschaft-arbeit/arbeitsbedingungen/arbeitsssicherheit-gesundheitsschutz/arbeits-ruhezeiten/feiertage.html'),
 ];

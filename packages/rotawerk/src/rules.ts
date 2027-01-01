@@ -159,7 +159,11 @@ export const checkLine = (c: Compiled, personIndex: number, line: Int16Array, ou
       const to = worked[i]!;
       const from = to - run + 1;
       let fits = special.sevenDays && run === 7;
-      for (let d = from; d <= to && fits; d++) fits = adult(d) && shifts[line[d]!]!.work <= 540;
+      for (let d = from; d <= to && fits; d++) {
+        const s = shifts[line[d]!]!;
+        // The 9 hours are for day and evening work. Long nights have their own rule.
+        fits = adult(d) && (s.work <= 540 || (special.longNight && s.night && s.span <= 720));
+      }
       if (!fits) { emit('days-in-row', 'error', to, run, undefined, from, to); continue; }
       const free = i + 1 < worked.length ? startOf(worked[i + 1]!) - endOf(to) : Infinity;
       if (free < SEVEN_DAYS_REST) emit('seven-days-rest', 'error', to, free, undefined, from, worked[i + 1]!);

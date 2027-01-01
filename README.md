@@ -54,7 +54,7 @@ Some types of business have their own rules in ordinance 2. Choose yours under *
 | Spitex | No permit needed | ArGV 2 Art. 17 |
 | Restaurants and hotels | No permit needed. 7 days in a row, 4 free Sundays per year, a Sunday that starts up to 3 hours earlier or later, replacement days for holidays within the year, a half-day of 6 hours | ArGV 2 Art. 23 |
 
-Public holidays can be added by canton, for every canton except Valais.
+Public holidays can be added by canton. Four cantons are marked because their list is not fully confirmed.
 
 ArG is the [Labour Act](https://www.fedlex.admin.ch/eli/cc/1966/57_57_57/de), ArGV are its ordinances ([1](https://www.fedlex.admin.ch/eli/cc/2000/243/de), [2](https://www.fedlex.admin.ch/eli/cc/2000/244/de), [5](https://www.fedlex.admin.ch/eli/cc/2007/692/de)), and the L-GAV is the collective agreement for hotels and restaurants. [docs/rules.md](docs/rules.md) says exactly how each rule is read where the law leaves room.
 
